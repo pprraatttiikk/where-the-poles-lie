@@ -1,0 +1,24 @@
+# Python and Jupyter
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+research-code/results/
+research-code/results_notebook/
+
+# LaTeX build files
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.blg
+latex/thesis.pdf
+
+# OS/editor files
+.DS_Store
+__MACOSX/
+.vscode/

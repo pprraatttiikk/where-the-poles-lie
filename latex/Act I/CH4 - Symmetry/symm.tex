@@ -1,0 +1,169 @@
+\documentclass[../../thesis.tex]{subfiles}   
+
+\begin{document}
+
+\chapter{Symmetry and Sector Decomposition}
+
+
+In this chapter we will be studying the symmetries of many-body quantum systems and how they lead to a decomposition of the Hilbert space into smaller sectors. This will be crucial our analysis of fermionic systems on a lattice in later chapters, where we will be able to exploit these symmetries to simplify our calculations and gain deeper insights into the physics of these systems. 
+
+
+
+\section{Particle Number Conservation}
+
+One of the most fundamental symmetries present in many quantum systems is the conservation of particle number, i.e. if your closed system has $4$ particles at the beginning, it better have exactly $4$ particles at the end as well. To show how this symmetry arises in the second quantization formalism, we take a look back at our number operator:
+\begin{equation}
+\hat{N} = \sum_i c_i^\dagger c_i,
+\end{equation}
+where $c_i^\dagger c_i$ is the number operator associated with the $i$-th orbital. As we recall, this just counts the number of particles in the system by summing over all orbitals.
+
+A system is said to conserve particle number if the Hamiltonian commutes with the particle number operator,
+
+\begin{equation}
+[\hat{H}, \hat{N}] = 0.
+\end{equation}
+This is in fact just how we describe a symmetry in quantum mechanics, if an operator commutes with the Hamiltonian, then it is a conserved quantity and we say that the system has a symmetry associated with that operator and in this case, the symmetry is particle number conservation. Now, again we are taking this as a given for our $\hat{H}$ as that will be the case for all the hamiltonians in our thesis, but this is not the case for Hamiltonians in general.
+
+
+Surprisingly, or perhaps, pretty obviously: this condition implies that the total number of particles is a conserved quantity under time evolution. More formally, we use the Ehrenfest theorem for $\hat{N}$,
+
+\begin{equation}
+\frac{d}{dt} \langle \hat{N} \rangle
+=
+\frac{i}{\hbar} \langle [\hat{H}, \hat{N}] \rangle.
+\end{equation}
+And if $[\hat{H}, \hat{N}] = 0$, then
+
+\[
+\frac{d}{dt} \langle \hat{N} \rangle = 0,
+\]
+and the particle number remains constant in time. This is in fact true for any operator that commutes with the Hamiltonian, and that is why we said that commuting with the Hamiltonian implies a symmetry and a conserved quantity.
+
+
+An important consequence of particle number conservation is that the Hilbert space decomposes into a direct sum of sectors with fixed particle number. That is,
+
+\begin{equation}
+\mathcal{H} =
+\bigoplus_{N} \mathcal{H}_N,
+\end{equation}
+where $\mathcal{H}_N$ denotes the subspace of states containing exactly $N$ particles. The elegance of this comes from the fact that now, each little sector $\mathcal{H}_N$ is invariant under the action of the Hamiltonian, that is to say: if act on a state in $\mathcal{H}_N$ with the Hamiltonian, we will get another state in $\mathcal{H}_N$. Thus, Instead of working in the full Hilbert space, which grows exponentially with system size, one can restrict calculations to a fixed particle-number sector. This dramatically reduces the dimension of the problem and is particularly useful in numerical approaches such as exact diagonalization and variational algorithms, which is all we will be doing soon enough in this thesis.
+
+For example, consider a system with $M$ single-particle orbitals. The full fermionic Fock space has dimension $2^M$. However, if the system contains a fixed number $N$ of particles, the relevant Hilbert space is the subspace spanned by all configurations with $N$ occupied orbitals. The dimension of this sector is given by
+
+\begin{equation}
+\dim(\mathcal{H}_N) = \binom{M}{N},
+\end{equation}
+which is typically much smaller than $2^M$ as shown in table \ref{tab:dim} for some values of $M$ and $N$.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ccc c c}
+\toprule
+$M$ & $N$ & $\dim(\mathcal{H}_N)=\binom{M}{N}$ & $2^M$ & $\binom{M}{N}/2^M$ \\
+\midrule
+4  & 1 & 4   & 16    & 0.2500 \\
+4  & 2 & 6   & 16    & 0.3750 \\
+6  & 2 & 15  & 64    & 0.2344 \\
+8  & 2 & 28  & 256   & 0.1094 \\
+8  & 4 & 70  & 256   & 0.2734 \\
+10 & 2 & 45  & 1024  & 0.0439 \\
+10 & 5 & 252 & 1024  & 0.2461 \\
+12 & 2 & 66  & 4096  & 0.0161 \\
+12 & 6 & 924 & 4096  & 0.2256 \\
+\bottomrule
+\end{tabular}
+\caption{Dimension of $\mathcal{H}_N$ compared with $2^M$ for few values of $M$ and $N$.}
+\label{tab:dim}
+\end{table}
+\section{Spin Symmetry}
+For spin-$\frac{1}{2}$ fermions, each single-particle orbital can be occupied by a particle with spin $\uparrow$ or $\downarrow$ as we have repeatedly discussed. The corresponding creation and annihilation operators are therefore labeled as $c_{i\uparrow}^\dagger$, $c_{i\uparrow}$ and $c_{i\downarrow}^\dagger$, $c_{i\downarrow}$, where each operator acts on the $i$-th orbital and creates or annihilates a particle with the specified spin. Note that this will be how we define our lattice fermion models in later chapters, so it is important to be clear on this notation.
+
+In this case, the number operators for spin-up and spin-down particles on orbital $i$ are defined as
+
+\begin{equation}
+n_{i\uparrow} = c_{i\uparrow}^\dagger c_{i\uparrow}, \qquad
+n_{i\downarrow} = c_{i\downarrow}^\dagger c_{i\downarrow}.
+\end{equation}
+The total number of spin-up and spin-down particles are then given by
+
+\begin{equation}
+\hat{N}_\uparrow = \sum_i n_{i\uparrow}, \qquad
+\hat{N}_\downarrow = \sum_i n_{i\downarrow}.
+\end{equation}
+A quantity of interest is the $z$-component of the total spin operator, defined as
+
+\begin{equation}
+\hat{S}_z = \frac{1}{2} \sum_i \left( n_{i\uparrow} - n_{i\downarrow} \right).
+\end{equation}
+In many physical systems, the Hamiltonian commutes with both $\hat{N}_\uparrow$ and $\hat{N}_\downarrow$,
+
+\begin{equation}
+[\hat{H}, \hat{N}_\uparrow] = 0, \qquad [\hat{H}, \hat{N}_\downarrow] = 0,
+\end{equation}
+which implies that the number of spin-up and spin-down particles are conserved independently. While in the previous section we had a single conserved quantity $N$, now we have basically divided that up as well into the $\uparrow$ and $\downarrow$ sectors. This means that the Hilbert space can be further decomposed into sectors labeled by the pair of quantum numbers $(N_\uparrow, N_\downarrow)$,
+\begin{equation}
+\mathcal{H} =
+\bigoplus_{N_\uparrow, N_\downarrow}
+\mathcal{H}_{N_\uparrow, N_\downarrow}.
+\end{equation}
+Again, each of these sectors is invariant under the action of the Hamiltonian and thus any state in a certain sector will only evolve into states within the same sector. 
+
+For a system with $L$ lattice sites, the full Hilbert space for spin-$\frac{1}{2}$ fermions has dimension $2^{2L}$. Now, if we are restricting to a sector with fixed $(N_\uparrow, N_\downarrow)$, thisreduces the dimension to
+
+\begin{equation}
+\dim(\mathcal{H}_{N_\uparrow, N_\downarrow}) =
+\binom{L}{N_\uparrow} \binom{L}{N_\downarrow}.
+\end{equation}
+A general symmetry from this is that if the Hamiltonian commutes with $N_\uparrow$ and $N_\downarrow$, then it also commutes with $S_z$ since $S_z$ is just a linear combination of $N_\uparrow$ and $N_\downarrow$. Additionally, it would also commute with $\mathbf{S}^2$ since $N_\uparrow$ and $N_\downarrow$ are good quantum numbers for the total spin. So, we often write this number conservation using the commutator $[H, S_z] = 0$ or $[H, \mathbf{S}^2] = 0$ as well.
+
+\section{Block Diagonalization of the Hamiltonian}
+
+As discussed in the previous sections, conserved quantities such as particle number and spin impose a decomposition of the Hilbert space into invariant subspaces. This structure has a nice direct consequence: the Hamiltonian becomes block diagonal when expressed in a basis adapted to these symmetry sectors! 
+
+Let us take a look at this more closely. Consider a Hamiltonian $\hat{H}$ that commutes with a operator $\hat{Q}$,
+
+\begin{equation}
+[\hat{H}, \hat{Q}] = 0.
+\end{equation}
+Now, the eigenstates of $\hat{Q}$ can be used to construct a basis for the Hilbert space $\mathcal{H}$ in which each state is an eigenstate of $\hat{Q}$ with a well-defined eigenvalue $q$. That is like previous discussed we have
+\begin{equation}\mathcal{H} =
+\bigoplus_{q} \mathcal{H}_q,
+\end{equation} where $\mathcal{H}_q$ is the subspace in question. Now, given our condition $[\hat{H}, \hat{Q}] = 0$, we take a state $q \in \mathcal{H}_q$, then it is the case that $\hat{H}q$ is also an eigenstate of $\hat{Q}$ with the same eigenvalue $q$. 
+
+Now,let us take two states $q$ and $q'$ such that $q \in \mathcal{H}_q$ and $q' \in \mathcal{H}_{q'}$ with $q \neq q'$. Then, we want to find the matrix element $\langle q' | \hat{H} | q \rangle$. We can do this using that fact that the commutator $[\hat{H}, \hat{Q}] = 0$. So, we have:
+
+\begin{align}
+& \langle q' | [\hat{H}, \hat{Q}] | q \rangle = 0\\
+\text{or,} \ & \langle q' | \hat{H} \hat{Q} - \hat{Q} \hat{H} | q \rangle = 0\\
+\text{or,} \ & \langle q' | \hat{H}\hat{Q} | q \rangle - \langle q' | \hat{Q} \hat{H} | q \rangle = 0\\
+\text{or,} \ & q \langle q' | \hat{H} | q \rangle - q' \langle q' | \hat{H} | q \rangle = 0\\
+\text{or,} \ & (q - q') \langle q' | \hat{H} | q \rangle = 0.
+\end{align}
+Now, this leads to two possibilities: either $q = q'$ or $\langle q' | \hat{H} | q \rangle = 0$. But we have assumed that $q \neq q'$, so it must be the case that $\langle q' | \hat{H} | q \rangle = 0$. So, as a result, the matrix elements of $\hat{H}$ between states belonging to different sectors vanish,
+
+\begin{equation}
+\langle q' | \hat{H} | q \rangle = 0 \quad \text{for} \quad q' \neq q.
+\end{equation}
+This implies that the Hamiltonian takes a block diagonal form,
+
+\begin{equation}
+H =
+\begin{pmatrix}
+H_{q_1} & 0 & 0 & \cdots \\
+0 & H_{q_2} & 0 & \cdots \\
+0 & 0 & H_{q_3} & \cdots \\
+\vdots & \vdots & \vdots & \ddots
+\end{pmatrix},
+\end{equation}
+where each block $H_{q_i}$ acts within a subspace of fixed quantum number $q_i$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{missing-assets/xxz_block_structure.pdf}
+    \caption[Schematic representation of the block diagonal structure of the Hamiltonian.]{Schematic representation of the block diagonal structure of the Hamiltonian. The example here is done with the $XXZ$ model on a lattice, where the blocks correspond to 5 different sectors of fixed $S_z$.}
+    \label{fig:block_diag}
+\end{figure}
+This decomposition is crucial to this thesis, as our classical benchmark for quantum algorithms will be exact diagonalization, and to boost it's efficiency, we will be block diagonalizing the Hamiltonian using the symmetries of the system. Additionally, this block diagonal structure also helps gain insight into variational algorithms, as it allows us to design ansatzes that respect the symmetries of the problem and thus restrict the optimization to a specific sector of the Hilbert space.
+
+In the following chapter, we apply the formalism developed in this section to fermionic systems on a lattice, where the structure of the Hamiltonian and its symmetries lead naturally to models such as the tight-binding and Hubbard Hamiltonians.
+\end{document}

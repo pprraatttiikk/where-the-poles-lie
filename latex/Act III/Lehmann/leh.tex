@@ -1,0 +1,275 @@
+\documentclass[../../thesis.tex]{subfiles}   
+
+\begin{document}
+
+\chapter{Lehmann Representation}
+
+
+
+In the previous chapter, we discussed how the Green's function describes the propagation of a disturbance through a many-body system. Now, in this chapter, we examine another form of the Green's function, known as the \emph{Lehmann representation}, which expresses the Green's function in terms of the exact eigenstates and eigenvalues of the Hamiltonian. In this form, we can directly read off the excitation spectrum of the system and how strongly each excitation couples to the addition or removal of a particle. This representation is also more approachable for numerical calculations, since it requires explicit knowledge of the eigenstates, which are provided by our quantum simulation methods and by the classical benchmarks.
+
+
+\section{Lehmann Representation}
+We consider a many-body Hamiltonian $\hat{H}$ with exact eigenstates
+\begin{equation}
+    \hat{H}|n,N\rangle = E_n^{(N)} |n,N\rangle,
+\end{equation}
+where $N$ is the particle number, and $n$ is a state within that particle number sector. Let the ground state in the $N$-particle sector be
+\begin{equation}
+    \hat{H}|\psi_0^{(N)}\rangle = E_0^{(N)}|\psi_0^{(N)}\rangle.
+\end{equation}
+We now look back at our retarded single-particle Green's function,
+\begin{equation}
+    G_{ij,\sigma}^R(t)
+    =
+    -i\theta(t)
+    \left\langle
+    \psi_0^{(N)}
+    \left|
+    \left\{
+    c_{i\sigma}(t),c_{j\sigma}^\dagger(0)
+    \right\}
+    \right|
+    \psi_0^{(N)}
+    \right\rangle,
+\end{equation}
+The anti-commutator in the equation separates the Green's function into two physically distinct processes: the addition and removal of a particle, which correspond respectively to the $N+1$ and $N-1$ particle sectors, given that $N$ is the particle number of the ground state. We can now analyze each of these sectors separately to obtain the Lehmann representation of the Green's function.
+
+
+The first term in the anti-commutator,
+\begin{equation}
+G^{+} = \langle \psi_0^{(N)}|c_{i\sigma}(t)c_{j\sigma}^\dagger|\psi_0^{(N)}\rangle.
+\end{equation}
+corresponds to the addition of the particle. The operator $c_{j\sigma}^\dagger$ increases particle number by one, so we insert a complete set of eigenstates in the $(N+1)$ sector using projectors:
+\begin{equation}
+    \sum_m |m,N+1\rangle \langle m,N+1| 
+\end{equation}
+
+into the expression:
+\begin{equation}
+G^{+} = \sum_m
+\langle \psi_0^{(N)}|e^{i\hat{H}t}c_{i\sigma}e^{-i\hat{H}t}|m,N+1\rangle
+\langle m,N+1|c_{j\sigma}^\dagger|\psi_0^{(N)}\rangle.
+\end{equation}
+Then we act with the Hamiltonian on the eigenstates, giving us:
+\begin{equation}
+G^{+} =
+\sum_m
+e^{-i(E_m^{(N+1)}-E_0^{(N)})t}
+\langle \psi_0^{(N)}|c_{i\sigma}|m,N+1\rangle
+\langle m,N+1|c_{j\sigma}^\dagger|\psi_0^{(N)}\rangle.
+\end{equation}
+Again, we repeat this for \begin{equation}
+G^{-} = \langle \psi_0^{(N)}|c_{j\sigma}^\dagger c_{i\sigma}(t)|\psi_0^{(N)}\rangle.
+\end{equation}
+
+Now, $c_{i\sigma}$ removes one particle, so we instead project using the complete set of eigenstates in the $(N-1)$ sector:
+\begin{equation}
+    \sum_n |n,N-1\rangle\langle n,N-1|.
+\end{equation}
+And similarly we obtain
+\begin{equation}
+G^{-} =
+\sum_n
+e^{-i(E_0^{(N)}-E_n^{(N-1)})t}
+\langle \psi_0^{(N)}|c_{j\sigma}^\dagger|n,N-1\rangle
+\langle n,N-1|c_{i\sigma}|\psi_0^{(N)}\rangle.
+\end{equation}
+Before we combine these two terms, we can first Fourier transform the Green's function to frequency space:
+\begin{equation}
+G_{ij,\sigma}^R(\omega)
+=
+\int_{-\infty}^{\infty}dt\, e^{i\omega t}G_{ij,\sigma}^R(t).
+\end{equation}
+Then we use the complex analysis result that for $\omega\in\mathbb{R}$,
+\begin{equation}
+\int_0^\infty dt\, e^{i(\omega-\Delta)t}
+=
+\frac{i}{\omega-\Delta+i\eta},
+\end{equation}
+Here, $\eta \to 0^+$ is a positive infinitesimal that ensures the convergence of the integral. Applying this result to both $G^+$ and $G^-$, we arrive at the Lehmann representation of the retarded Green's function:
+
+\begin{align}
+G_{ij,\sigma}^R(\omega)
+&=
+\sum_m
+\frac{
+\langle \psi_0^{(N)}|c_{i\sigma}|m,N+1\rangle
+\langle m,N+1|c_{j\sigma}^\dagger|\psi_0^{(N)}\rangle
+}{
+\omega-(E_m^{(N+1)}-E_0^{(N)})+i\eta
+}
+\nonumber\\[1em]
+&\quad+
+\sum_n
+\frac{
+\langle \psi_0^{(N)}|c_{j\sigma}^\dagger|n,N-1\rangle
+\langle n,N-1|c_{i\sigma}|\psi_0^{(N)}\rangle
+}{
+\omega+(E_n^{(N-1)}-E_0^{(N)})+i\eta
+}.
+\end{align}
+This expression has a few key features. First, the poles of $G(\omega)$ occur at the exact energies required to add or remove a particle. Next, the residues of each pole are the transition amplitudes, often called \emph{spectral weights}. Finally, the Green's function therefore contains not only the excitation energies, but also how strongly each excitation couples to the insertion or removal of a particle. 
+
+\section{Example: 2-Site Hubbard Model}
+
+For our 2-site Hubbard model at half-filling, given we have already computed our $N - 1 (\ket{\phi})$ and $N + 1 (\ket{\chi})$ eigenstates and eigenvalues in the chapter discussing Hubbard Model, we can rewrite the Green's function as:
+\begin{equation}
+G_{ij,\sigma}(\omega) =
+\sum_{n=\pm 1}
+\left[
+\frac{
+\langle E_{1} | c_{j\sigma}^{\dagger} | \phi_{n}^{(\bar{\sigma})} \rangle
+\langle \phi_{n}^{(\bar{\sigma})} | c_{i\sigma} | E_{1} \rangle
+}{
+\omega - \bigl(E_{n}^{(1)} - E_{1}\bigr) + i\eta
+}
++
+\frac{
+\langle E_{1} | c_{j\sigma} | \chi_{n}^{(\sigma)} \rangle
+\langle \chi_{n}^{(\sigma)} | c_{i\sigma}^{\dagger} | E_{1} \rangle
+}{
+\omega + \bigl(E_{n}^{(3)} - E_{1}\bigr) + i\eta
+}
+\right].
+\end{equation}
+Where $\bar{\sigma}$ is the opposite spin of $\sigma$ \footnote{If the spins of both the operator and state are the same, then they just evaluate to zero.}. Now, given our Hamiltonian is symmetric we can just compute the $G_{11,\sigma}(\omega)$ and $G_{12,\sigma}(\omega)$ components of the Green's function matrix which would give us $G_{22,\sigma}(\omega)$ and $G_{21,\sigma}(\omega)$ respectively. Let us start by calculating $G_{11,\sigma}(\omega)$. We first need to calculate the matrix elements in this Green's function.
+
+We note that acting $c_{1\sigma}^\dagger$ on the $\bar{\sigma}$-spin single-electron states introduces a fermionic sign that depends on the spin ordering. Specifically, $c_{1\uparrow}^\dagger c_{1\downarrow}^\dagger|0\rangle = +|\uparrow\downarrow,0\rangle$, whereas $c_{1\downarrow}^\dagger c_{1\uparrow}^\dagger|0\rangle = -|\uparrow\downarrow,0\rangle$. We define $s_\sigma = +1$ for $\sigma = \uparrow$ and $s_\sigma = -1$ for $\sigma = \downarrow$ to track this sign. As we will see, $s_\sigma$ appears in every matrix element and always cancels in the final expressions for $G_{11}$ and $G_{12}$, making the Green's function spin-independent as expected by symmetry.
+
+\begin{itemize}
+    \item Calculating $\langle E_{1} | c_{1\sigma}^{\dagger} | \phi_{n}^{(\bar{\sigma})} \rangle$:
+
+    Here $|\phi_1\rangle = |\bar{\sigma}, 0\rangle = c_{1\bar{\sigma}}^\dagger|0\rangle$ and $|\phi_2\rangle = |0,\bar{\sigma}\rangle = c_{2\bar{\sigma}}^\dagger|0\rangle$. Acting with $c_{1\sigma}^\dagger$ and using the anticommutation relation $\{c_{1\sigma}^\dagger, c_{1\bar{\sigma}}^\dagger\} = 0$ introduces the sign $s_\sigma$:
+    \begin{align*}
+        \langle E_{1} | c_{1\sigma}^{\dagger} | \phi_{n}^{(\bar{\sigma})} \rangle
+        &= \frac{1}{\sqrt{2}} \left(\langle E_{1} | c_{1\sigma}^{\dagger} c_{1\bar{\sigma}}^{\dagger} |0\rangle
+           + n \langle E_{1} | c_{1\sigma}^{\dagger} c_{2\bar{\sigma}}^{\dagger} |0\rangle\right) \\
+        &= \frac{s_\sigma}{\sqrt{2}} \left(\langle E_{1} | \psi_1 \rangle
+           + n \langle E_{1} | \psi_3 \rangle \right) \\
+        &= \frac{s_\sigma}{2} ( \beta + n \alpha ).
+    \end{align*}
+
+    \item Calculating $\langle \phi_{n}^{(\bar{\sigma})} | c_{1\sigma} | E_{1} \rangle$:
+    \begin{align*}
+        \langle \phi_{n}^{(\bar{\sigma})} | c_{1\sigma} | E_{1} \rangle
+        & = \left(\langle E_{1} | c_{1\sigma}^{\dagger} | \phi_{n}^{(\bar{\sigma})} \rangle\right)^* \\
+        & = \frac{s_\sigma}{2} ( \beta + n \alpha ).
+    \end{align*}
+
+    \item Calculating $\langle E_{1} | c_{1\sigma} | \chi_{n}^{(\sigma)} \rangle$:
+
+    Here $|\chi_1\rangle = c_{1\sigma}^\dagger c_{1\bar{\sigma}}^\dagger c_{2\sigma}^\dagger|0\rangle$ and $|\chi_2\rangle = c_{1\sigma}^\dagger c_{2\sigma}^\dagger c_{2\bar{\sigma}}^\dagger|0\rangle$. Acting with $c_{1\sigma}$ and using $c_{1\sigma}c_{1\sigma}^\dagger = 1 - n_{1\sigma}$:
+    \begin{align*}
+        \langle E_{1} | c_{1\sigma} | \chi_{n}^{(\sigma)} \rangle
+        &= \frac{1}{\sqrt{2}} \left( \langle E_{1} | c_{1\sigma} \, c_{1\sigma}^{\dagger} c_{1\bar{\sigma}}^{\dagger} c_{2\sigma}^{\dagger} |0\rangle
+           + n \langle E_{1} | c_{1\sigma} \, c_{2\sigma}^{\dagger} c_{2\bar{\sigma}}^{\dagger} c_{1\sigma}^{\dagger} |0\rangle \right) \\
+        &= \frac{1}{\sqrt{2}} \left( \langle E_{1} | c_{1\bar{\sigma}}^{\dagger} c_{2\sigma}^{\dagger} |0\rangle
+           + n \langle E_{1} | c_{2\sigma}^{\dagger} c_{2\bar{\sigma}}^{\dagger} |0\rangle \right) \\
+        &= \frac{s_\sigma}{\sqrt{2}} \left( \langle E_{1} | \psi_{4} \rangle
+           + n \langle E_{1} | \psi_{2} \rangle \right) \\
+        &= \frac{s_\sigma}{\sqrt{2}} \left( -\frac{\alpha}{\sqrt{2}} + n \frac{\beta}{\sqrt{2}} \right) \\
+        &= \frac{s_\sigma}{2} (\,n\beta - \alpha\,).
+    \end{align*}
+    The sign $s_\sigma$ again enters because $c_{1\bar{\sigma}}^\dagger c_{2\sigma}^\dagger|0\rangle = s_\sigma|\psi_4\rangle$ and $c_{2\sigma}^\dagger c_{2\bar{\sigma}}^\dagger|0\rangle = s_\sigma|\psi_2\rangle$ due to the ordering of the spin operators.
+
+    \item Calculating $\langle \chi_{n}^{(\sigma)} | c_{1\sigma}^{\dagger} | E_{1} \rangle$:
+    \begin{align*}
+        \langle \chi_{n}^{(\sigma)} | c_{1\sigma}^{\dagger} | E_{1} \rangle
+        & = \left(\langle E_{1} | c_{1\sigma} | \chi_{n}^{(\sigma)} \rangle\right)^* \\
+        & = \frac{s_\sigma}{2} (\,n\beta - \alpha\,).
+    \end{align*}
+\end{itemize}
+
+Now, substituting these matrix elements into our expression for $G_{11,\sigma}(\omega)$ we get:
+\begin{align*}
+G_{11,\sigma}(\omega) =
+\sum_{n=\pm 1}
+\left[
+\frac{\frac{s_\sigma}{2} ( \beta + n \alpha ) \cdot \frac{s_\sigma}{2} ( \beta + n \alpha )}{\omega - \bigl(E_{n}^{(1)} - E_{1}\bigr) + i\eta}
++
+\frac{\frac{s_\sigma}{2} ( n \beta - \alpha ) \cdot \frac{s_\sigma}{2} ( n \beta - \alpha )}{\omega + \bigl(E_{n}^{(3)} - E_{1}\bigr) + i\eta}
+\right].
+\end{align*}
+Since $s_\sigma^2 = 1$ for both spin orientations, the Green's function is spin-independent and simplifies to:
+\begin{equation*}
+    \boxed{
+G_{11,\sigma}(\omega) =
+\frac{1}{4} \sum_{n=\pm 1} \left[ \frac{( n \alpha+\beta )^2}{\omega - \left( E_n^{(1)} - E_1 \right) + i \eta} + \frac{(n\beta - \alpha)^2}{\omega + \left( E_n^{(3)} - E_1 \right) + i \eta} \right].
+}
+\end{equation*}
+
+Now, we want to calculate $G_{12,\sigma}(\omega)$. We first need to calculate the matrix elements in this Green's function. There are a total of four matrix elements to calculate:
+\begin{itemize}
+    \item Calculating $\langle E_{1} | c_{2\sigma}^{\dagger} | \phi_{n}^{(\bar{\sigma})} \rangle$:
+
+    Here $|\phi_1\rangle = |\bar{\sigma},0\rangle = c_{1\bar{\sigma}}^\dagger|0\rangle$ and $|\phi_2\rangle = |0,\bar{\sigma}\rangle = c_{2\bar{\sigma}}^\dagger|0\rangle$. Acting with $c_{2\sigma}^{\dagger}$:
+    \begin{align*}
+        c_{2\sigma}^{\dagger}|\phi_1\rangle &= c_{2\sigma}^{\dagger} c_{1\bar{\sigma}}^{\dagger}|0\rangle = -s_\sigma|\psi_4\rangle, \\
+        c_{2\sigma}^{\dagger}|\phi_2\rangle &= c_{2\sigma}^{\dagger} c_{2\bar{\sigma}}^{\dagger}|0\rangle = +s_\sigma|\psi_2\rangle,
+    \end{align*}
+    where the signs follow from the anticommutation relations and the spin ordering convention. Therefore:
+    \begin{align*}
+        \langle E_{1} | c_{2\sigma}^{\dagger} | \phi_{n}^{(\bar{\sigma})} \rangle
+        &= \frac{1}{\sqrt{2}} \left( -s_\sigma\langle E_{1} | \psi_4 \rangle + n s_\sigma\langle E_{1} | \psi_2 \rangle \right) \\
+        &= \frac{s_\sigma}{\sqrt{2}} \left( \frac{\alpha}{\sqrt{2}} + n\frac{\beta}{\sqrt{2}} \right) \\
+        &= \frac{s_\sigma}{2} (\alpha + n\beta).
+    \end{align*}
+
+    \item Calculating $\langle \phi_{n}^{(\bar{\sigma})} | c_{1\sigma} | E_{1} \rangle$:
+    \begin{align*}
+        \langle \phi_{n}^{(\bar{\sigma})} | c_{1\sigma} | E_{1} \rangle
+        &= \left( \langle E_{1} | c_{1\sigma}^{\dagger} | \phi_{n}^{(\bar{\sigma})} \rangle \right)^{*} \\
+        &= \frac{s_\sigma}{2} (\beta + n\alpha).
+    \end{align*}
+
+    \item Calculating $\langle E_{1} | c_{2\sigma} | \chi_{n}^{(\sigma)} \rangle$:
+
+    Acting with $c_{2\sigma}$ on each $N=3$ basis state:
+    \begin{align*}
+        c_{2\sigma}|\chi_1\rangle &= c_{2\sigma}\,c_{1\sigma}^{\dagger} c_{1\bar{\sigma}}^{\dagger} c_{2\sigma}^{\dagger}|0\rangle = +s_\sigma|\psi_1\rangle, \\
+        c_{2\sigma}|\chi_2\rangle &= c_{2\sigma}\,c_{1\sigma}^{\dagger} c_{2\sigma}^{\dagger} c_{2\bar{\sigma}}^{\dagger}|0\rangle = -s_\sigma|\psi_3\rangle.
+    \end{align*}
+    Therefore:
+    \begin{align*}
+        \langle E_{1} | c_{2\sigma} | \chi_{n}^{(\sigma)} \rangle
+        &= \frac{1}{\sqrt{2}} \left( s_\sigma\langle E_{1} | \psi_1 \rangle - n s_\sigma\langle E_{1} | \psi_3 \rangle \right) \\
+        &= \frac{s_\sigma}{\sqrt{2}} \left( \frac{\beta}{\sqrt{2}} - n\frac{\alpha}{\sqrt{2}} \right) \\
+        &= \frac{s_\sigma}{2}(\beta - n\alpha).
+    \end{align*}
+
+    \item Calculating $\langle \chi_{n}^{(\sigma)} | c_{2\sigma}^{\dagger} | E_{1} \rangle$:
+    \begin{align*}
+        \langle \chi_{n}^{(\sigma)} | c_{2\sigma}^{\dagger} | E_{1} \rangle
+        &= \left( \langle E_{1} | c_{2\sigma} | \chi_{n}^{(\sigma)} \rangle \right)^{*} \\
+        &= \frac{s_\sigma}{2} (\,\beta - n\alpha\,).
+    \end{align*}
+
+Now, substituting into $G_{12,\sigma}(\omega)$:
+\begin{align*}
+G_{12,\sigma}(\omega) =
+\sum_{n=\pm 1}
+\left[
+\frac{\frac{s_\sigma}{2} ( \alpha + n\beta ) \cdot \frac{s_\sigma}{2} ( \beta + n \alpha )}{\omega - \bigl(E_{n}^{(1)} - E_{1}\bigr) + i\eta}
++
+\frac{\frac{s_\sigma}{2} (\beta - n\alpha) \cdot \frac{s_\sigma}{2} ( n \beta - \alpha )}{\omega + \bigl(E_{n}^{(3)} - E_{1}\bigr) + i\eta}
+\right].
+\end{align*}
+Again $s_\sigma^2 = 1$, confirming spin independence:
+\begin{equation*}
+\boxed{G_{12,\sigma}(\omega) =
+\frac{1}{4} \sum_{n=\pm 1} \left[ \frac{(\alpha + n\beta)(\beta + n\alpha)}{\omega - \left( E_n^{(1)} - E_1 \right) + i \eta} + \frac{(\beta - n\alpha)(n\beta - \alpha)}{\omega + \left( E_n^{(3)} - E_1 \right) + i \eta} \right].
+}
+\end{equation*}
+\end{itemize}
+
+Now, we can represent the full Green's function matrix as:
+\begin{equation*}
+G_{\sigma}(\omega) = \begin{pmatrix}
+G_{11,\sigma}(\omega) & G_{12,\sigma}(\omega) \\
+G_{12,\sigma}(\omega) & G_{11,\sigma}(\omega) \\
+\end{pmatrix}.
+\end{equation*}
+
+
+\end{document}

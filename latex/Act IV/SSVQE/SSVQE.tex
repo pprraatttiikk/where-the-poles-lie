@@ -1,0 +1,377 @@
+\documentclass[../../thesis.tex]{subfiles}   
+
+\begin{document}
+
+\chapter{Subspace-search Variational Quantum Eigensolver}
+
+
+We previously discussed the variational quantum eigensolver (VQE) algorithm, which is a hybrid quantum-classical algorithm for finding the ground state energy of a quantum system. We then proceeded to use VQE with penalty terms to find excited states for the tight-binding model.
+However, the penalty term method (Variational Quantum Deflation) can be very inefficient when we are working with strongly correlated systems as it can significantly increase the complexity of the optimization landscape. Additionally, on real hardware, penalty terms are implemented using additional quantum gates, which can introduce errors and increase the circuit depth. Given this thesis focuses on the Hubbard model and the t-J model, which are strongly correlated systems, we will explore an alternative method for finding excited states called the subspace-search variational quantum eigensolver (SSVQE) algorithm \cite{SSVQE2019}. This method unlike VQD is not based on adding penalty terms to the cost function, but rather it is extending the variational principle to excited states by considering a subspace of the Hilbert space and finding the eigenvalues of the Hamiltonian projected onto that subspace. Additionally, this method is not sequential, meaning that we can find multiple excited states simultaneously without having to find the ground state (or the lower excited states) first. 
+
+
+\section{Variational Principle for Excited States}
+
+In the VQE chapter we discussed the Rayleigh–Ritz variational principle as the core idea behind the VQE algorithm. For the Subspace Search Variational Quantum Eigensolver (SSVQE), however, we must extend the variational principle to describe not only the ground state but also multiple excited states. One important extension of the Rayleigh–Ritz principle is given by the Ky Fan theorem \cite{Ding2024groundexcitedstates}, and we will be deriving this theorem. 
+
+Consider a Hamiltonian $\hat{H}$ with eigenstates $\ket{\Psi_n}$ and corresponding energies ordered as
+$$
+E_0 \leq E_1 \leq E_2 \leq \dots .
+$$
+The Hamiltonian can be written in its spectral decomposition form as
+\begin{equation}
+\hat{H} = \sum_{n=0}^{D-1} E_n \ket{\Psi_n}\bra{\Psi_n}.
+\end{equation}
+Now consider a set of $K$ orthonormal trial states 
+$\{ \ket{\varphi_k} \}_{k=0}^{K-1}$. 
+Each trial state can be expanded in the eigenbasis of the Hamiltonian:
+\begin{equation}
+\ket{\varphi_k} = \sum_{n=0}^{D-1} c_{nk} \ket{\Psi_n}.
+\end{equation}
+Since the trial states are normalized, the coefficients satisfy
+\begin{equation}
+\braket{\varphi_k}{\varphi_k} = 1
+\quad \Rightarrow \quad
+\sum_{n=0}^{D-1} |c_{nk}|^2 = 1.
+\end{equation}
+Using the spectral decomposition of the Hamiltonian, the expectation value of the Hamiltonian in a trial state is
+\begin{equation*}
+\bra{\varphi_k} \hat{H} \ket{\varphi_k} =
+\bra{\varphi_k}
+\sum_{n=0}^{D-1} E_n \ket{\Psi_n}\braket{\Psi_n|\varphi_k} \\
+=
+\sum_{n=0}^{D-1} E_n |c_{nk}|^2 .
+\end{equation*}
+Summing over all $K$ trial states gives
+\begin{equation}
+\sum_{k=0}^{K-1}
+\bra{\varphi_k}\hat{H}\ket{\varphi_k}
+=
+\sum_{k=0}^{K-1}
+\sum_{n=0}^{D-1}
+E_n |c_{nk}|^2 .
+\end{equation}
+We can interchange the order of summation:
+\begin{equation}
+\sum_{k=0}^{K-1}
+\bra{\varphi_k}\hat{H}\ket{\varphi_k}
+=
+\sum_{n=0}^{D-1}
+E_n
+\sum_{k=0}^{K-1}
+|c_{nk}|^2 .
+\end{equation}
+Then, to simplify the notation we define the term:
+$$
+p_n = \sum_{k=0}^{K-1} |c_{nk}|^2 ,
+$$
+which represents the weight of the eigenstate $\ket{\Psi_n}$ within the subspace spanned by the trial states.
+
+These weights satisfy the following constraints
+\begin{equation}
+0 \le p_n \le 1,
+\qquad
+\sum_{n=0}^{D-1} p_n = K, 
+\end{equation}
+as,
+\begin{equation*}
+    \sum_{n=0}^{D-1} p_n  = \sum_{n=0}^{D-1} \sum_{k=0}^{K-1} |c_{nk}|^2 = \sum_{k=0}^{K-1} \sum_{n=0}^{D-1} |c_{nk}|^2 = \sum_{k=0}^{K-1} 1 = K.
+\end{equation*}
+Therefore, we can write
+\begin{equation}
+\sum_{k=0}^{K-1}
+\bra{\varphi_k}\hat{H}\ket{\varphi_k}
+=
+\sum_{n=0}^{D-1} E_n p_n .
+\end{equation}
+Since the energies are ordered as $$E_0 \le E_1 \le E_2 \le \dots ,$$ the quantity $$\sum_n E_n p_n$$ is minimized by placing the full allowed weight on the lowest energy levels. Because the weights satisfy $0 \le p_n \le 1$ and $\sum_n p_n = K$, the minimum occurs when
+
+$$
+p_0 = p_1 = \dots = p_{K-1} = 1,
+\qquad
+p_K = p_{K+1} = \dots = 0 .
+$$
+More intuitively, we have a total of $K$ units of weight to distribute among the increasing energy levels. In this sense it is obvious that the minimum is achieved by placing all $K$ units of weight on the lowest $K$ energy levels.
+Substituting this choice gives
+
+\begin{equation}
+\sum_{k=0}^{K-1}
+\bra{\varphi_k}\hat{H}\ket{\varphi_k}
+\ge
+E_0 + E_1 + \dots + E_{K-1}.
+\end{equation}
+This result is known as the Ky Fan theorem. It states that the minimum possible value of the sum of expectation values over $K$ orthonormal trial states is equal to the sum of the lowest $K$ eigenvalues of the Hamiltonian. 
+
+\subsection{GOK Variational Principle}
+
+While Ky Fan's theorem provides a mathematical foundation for extending the variational principle to multiple states, it does not provide direct information about the individual eigenvalues or eigenstates. In particular, the theorem only determines the span of the lowest $K$ eigenstates, but it does not fix the ordering of the states within that subspace.
+
+This issue was addressed in 1988 by Gross, Oliveira, and Kohn (GOK) \cite{GOK1988}\cite{Ding2024groundexcitedstates}, who introduced a variational principle based on weighted ensembles of states. The key idea is to assign different weights to different states in order to distinguish the individual eigenstates.
+
+Let us introduce a set of non–negative weights $w_k$ satisfying
+
+\begin{equation}
+w_k \ge 0, \qquad
+\sum_{k=0}^{K-1} w_k = 1,
+\end{equation}
+and ordered such that
+
+\begin{equation}
+w_0 \ge w_1 \ge w_2 \ge \dots \ge w_{K-1}.
+\end{equation}
+We define the ensemble energy as
+
+\begin{equation}
+E_w = \sum_{k=0}^{K-1} w_k E_k.
+\end{equation}
+To describe this quantity more compactly we introduce the ensemble density operator
+
+\begin{equation}
+\hat{\rho}_w =
+\sum_{k=0}^{K-1}
+w_k \ket{\Psi_k}\bra{\Psi_k}.
+\end{equation}
+The ensemble energy can then be written as
+
+\begin{equation}
+E_w = \mathrm{Tr}[\hat{\rho}_w \hat{H}].
+\end{equation}
+Now consider an arbitrary set of orthonormal trial states $\{\ket{\varphi_k}\}_{k=0}^{K-1}$ and define the corresponding trial ensemble density operator
+
+\begin{equation}
+\hat{\tilde{\rho}}_w =
+\sum_{k=0}^{K-1}
+w_k \ket{\varphi_k}\bra{\varphi_k}.
+\end{equation}
+The expectation value of the Hamiltonian in this trial ensemble is
+
+\begin{equation}
+\mathrm{Tr}[\hat{\tilde{\rho}}_w \hat{H}]
+=
+\sum_{k=0}^{K-1}
+w_k
+\bra{\varphi_k} \hat{H} \ket{\varphi_k}.
+\end{equation}
+Using the Ky Fan theorem, one can show that the weighted sum of expectation values is always greater than or equal to the weighted sum of the exact eigenenergies. Therefore
+
+\begin{equation}
+\mathrm{Tr}[\hat{\tilde{\rho}}_w \hat{H}]
+\ge
+\mathrm{Tr}[\hat{\rho}_w \hat{H}]
+=
+E_w.
+\end{equation}
+Equivalently,
+
+\begin{equation}
+\sum_{k=0}^{K-1}
+w_k
+\bra{\varphi_k} \hat{H} \ket{\varphi_k}
+\ge
+\sum_{k=0}^{K-1}
+w_k E_k.
+\end{equation}
+This result is known as the Gross–Oliveira–Kohn variational principle. It states that the weighted average of the exact eigenenergies provides a lower bound to the weighted energy obtained from any orthonormal set of trial states.
+
+
+
+\section{SSVQE Algorithm}
+
+The SSVQE algorithm is a variational algorithm that utilizes the GOK variational principle to find multiple eigenstates of a Hamiltonian simultaneously. In SSVQE, we prepare a set of $K$ orthonormal trial states $\{\ket{\varphi_k}\}_{k=0}^{K-1}$ and now to make it a variational algorithm, we apply a parameterized unitary transformation $U(\boldsymbol{\theta})$ to these trial states to generate a new set of states $\ket{\psi_k(\boldsymbol{\theta})} = U(\boldsymbol{\theta}) \ket{\varphi_k}$. Then, the cost function is defined as the weighted sum of the expectation values of the Hamiltonian in these new states:
+
+\begin{equation}
+C(\boldsymbol{\theta}) = \sum_{k=0}^{K-1}
+w_k
+\bra{\varphi_k} U^{\dagger}(\boldsymbol{\theta}) H U(\boldsymbol{\theta}) \ket{\varphi_k}.
+\end{equation}
+Now, the natural next step is apply the GOK variational principle to this cost function, but that requires our trial states to be orthonormal, which is not clear here. However, the ansatz being unitary solves our issue! That is, if our input states are orthonormal, then the output states will also be orthonormal as:
+\begin{equation}\braket{\psi_i(\boldsymbol{\theta})|\psi_j(\boldsymbol{\theta})} = \bra{\varphi_i} U^{\dagger}(\boldsymbol{\theta}) U(\boldsymbol{\theta}) \ket{\varphi_j} = \braket{\varphi_i}{\varphi_j} = \delta_{ij}.
+\end{equation}
+
+Thus, because our output states are orthonormal we can now apply the GOK variational principle. The GOK variational principle then tells us that for an optimal parameter $\boldsymbol{\theta}^*$, the cost function will be equal to the weighted sum of the lowest $K$ eigenenergies:
+\begin{equation}C(\boldsymbol{\theta}^*) = \sum_{k=0}^{K-1} w_k E_k.
+\end{equation}
+From which can obtain the approximate states and the energies. 
+
+Algorithm \ref{SSVQEalgo} summarizes the SSVQE algorithm in detail. Now, most of the issues with SSVQE boil down to classical optimization performance and sometimes the choice of weight. For the classical optimization, one can very well see if the optimizer is converging or not and use that as a tuning mechanism to increase or lower the iterations of the optimizer. Finally, the weights for SSVQE should obviously be ordered as $w_0 > w_1 > \dots > w_{K-1}$, however some research \cite{hong2024refiningweightedsubspacesearchvariational} has shown choices of weights can have a significant impact on the performance of the algorithm, even though the paper does not provide any conclusive guidelines for choosing the weights, it might be worthwhile to experiment with different weight choices.
+
+
+Note that the original SSVQE paper also shows a non-weighted method that implements the regular Ky Fan theorem instead of GOK variational principle and follows up with a maximization using a unitary $V$ that spans the subspace of the lowest $K$ eigenstates. However, this method is indirect from the theory and also requires double optimization which is very inefficient on a quantum hardware. Therefore, the weighted-SSVQE method as they call it will be treated as the main SSVQE method in this thesis and the non-weighted method will not be implemented or tested.
+\begin{algorithm}
+\caption{Subspace Search Variational Quantum Eigensolver (SSVQE)}
+\label{alg:ssvqe}
+\begin{algorithmic}[1]
+\Require Hamiltonian $\hat{H}$, orthonormal input states $\{\ket{\varphi_i}\}_{i=0}^{K-1}$, ansatz $U(\theta)$, ordered weights $w_0 > w_1 > \dots > w_{K-1}$, classical optimizer (COBYLA used)
+\Ensure Approx. lowest $K$ eigenstates and eigenvalues for $\hat{H}$
+
+\State Initialize circuit parameters $\theta$
+\Repeat
+    \For{$i = 0$ to $K-1$}
+        \State Prepare the trial state
+        \[
+        \ket{\psi_i(\theta)} = U(\theta)\ket{\phi_i}
+        \]
+        \State Measure the energy expectation value
+        \[
+        E_i(\theta) = \bra{\psi_i(\theta)} \hat{H} \ket{\psi_i(\theta)}
+        \]
+    \EndFor
+    \State Compute the weighted cost function
+    \[
+    C(\theta) = \sum_{i=0}^{K-1} w_i \bra{\varphi_i} U^{\dagger}(\theta) H U(\theta) \ket{\varphi_i} 
+    \]
+    \State Update $\theta$ using the classical optimizer to reduce $C(\theta)$
+\Until{convergence}
+
+\For{$i = 0$ to $K-1$}
+    \State Return approximate eigenstate
+    \[
+    \ket{\psi_i(\theta^\star)} = U(\theta^\star)\ket{\phi_i}
+    \]
+    \State Return approximate eigenvalue
+    \[
+    E_i(\theta^\star) = \bra{\psi_i(\theta^\star)} \hat{H} \ket{\psi_i(\theta^\star)}
+    \]
+\EndFor
+
+\end{algorithmic}
+\label{SSVQEalgo}
+\end{algorithm}
+
+
+\subsection{Example: SSVQE on a 2-site tight-binding model}
+To illustrate the SSVQE algorithm, let's consider a simple example of a spinless 
+2-site tight-binding model. The Hamiltonian for this model can be written as:
+\begin{equation}
+    H = -t (c_1^{\dagger} c_2 + c_2^{\dagger} c_1),
+\end{equation}
+where all the parameters are defined the same as before. For simplicity we reduce 
+the problem to a single particle case. Our two possible states are 
+$c_1^{\dagger} \ket{0} = \ket{10}$ and $c_2^{\dagger} \ket{0} = \ket{01}$, 
+so the Hamiltonian in this basis is:
+\begin{equation}
+    H = \begin{pmatrix}0 & -t \\ -t & 0 \end{pmatrix},
+\end{equation}
+with exact eigenvalues $E_0 = -t$ and $E_1 = t$ and eigenstates
+\begin{equation}
+    \ket{\psi_0} = \frac{1}{\sqrt{2}} (\ket{10} + \ket{01}), \quad 
+    \ket{\psi_1} = \frac{1}{\sqrt{2}} (\ket{10} - \ket{01}).
+\end{equation}
+After Jordan--Wigner mapping, the qubit Hamiltonian and number-conserving ansatz are:
+\begin{equation}
+    H = -\frac{t}{2} (X_1 X_2 + Y_1 Y_2), \qquad
+    U(\theta) = e^{-i \frac{\theta}{2} (X_1 X_2 + Y_1 Y_2)}.
+\end{equation}
+We choose $\ket{\varphi_0} = \ket{10}$ and $\ket{\varphi_1} = \ket{01}$ as our 
+orthonormal input states. Using the derived form of $U(\theta)$ (see footnote in 
+the VQE chapter), these give variational states:
+\begin{equation}
+    U(\theta) \ket{10} = \cos\theta \ket{10} - i \sin\theta \ket{01},
+\end{equation}
+\begin{equation}
+    U(\theta) \ket{01} = \cos\theta \ket{01} - i \sin\theta \ket{10},
+\end{equation}
+which in vector form are:
+\begin{equation}
+    \ket{\psi_0(\theta)} = \begin{pmatrix} \cos\theta \\ -i \sin\theta \end{pmatrix}, \quad 
+    \ket{\psi_1(\theta)} = \begin{pmatrix} -i \sin\theta \\ \cos\theta \end{pmatrix}.
+\end{equation}
+The cost function is:
+\begin{align*}
+    C(\theta) &= w_0 \bra{\psi_0(\theta)} H \ket{\psi_0(\theta)} 
+               + w_1 \bra{\psi_1(\theta)} H \ket{\psi_1(\theta)}.
+\end{align*}
+Computing each expectation value:
+\begin{equation}
+    \bra{\psi_0(\theta)} H \ket{\psi_0(\theta)} 
+    = \begin{pmatrix} \cos\theta & i \sin\theta \end{pmatrix} 
+      \begin{pmatrix}0 & -t \\ -t & 0 \end{pmatrix} 
+      \begin{pmatrix} \cos\theta \\ -i \sin\theta \end{pmatrix} = -t \sin(2\theta),
+\end{equation}
+\begin{equation}
+    \bra{\psi_1(\theta)} H \ket{\psi_1(\theta)} 
+    = \begin{pmatrix} i \sin\theta & \cos\theta \end{pmatrix} 
+      \begin{pmatrix}0 & -t \\ -t & 0 \end{pmatrix} 
+      \begin{pmatrix} -i \sin\theta \\ \cos\theta \end{pmatrix} = t \sin(2\theta),
+\end{equation}
+so the cost function simplifies to:
+\begin{equation}
+    C(\theta) = -t (w_0 - w_1) \sin(2\theta).
+\end{equation}
+Since $w_0 > w_1$, minimizing $C(\theta)$ requires maximizing $\sin(2\theta)$, 
+giving $\theta^* = \pi/4$. At this optimal parameter:
+\begin{equation}
+    C(\theta^*) = -t(w_0 - w_1) = w_0 E_0 + w_1 E_1,
+\end{equation}
+recovering $E_0 = -t$ and $E_1 = t$ in agreement with the exact solution. The 
+corresponding variational states are:
+\begin{equation}
+    \ket{\psi_0(\theta^*)} = \frac{1}{\sqrt{2}}(\ket{10} - i\ket{01}), \quad 
+    \ket{\psi_1(\theta^*)} = \frac{1}{\sqrt{2}}(-i\ket{10} + \ket{01}).
+\end{equation}
+These differ from the exact eigenstates only in their relative phase between 
+the two components, which arises from the complex nature of the ansatz. Since 
+expectation values of physical observables are invariant under such phase 
+conventions, both representations correspond to the same physical eigenstates 
+with the correct energies $E_0 = -t$ and $E_1 = t$.
+\section{Example: Hubbard Model}
+
+According to our algorithm we require a Hamiltonian $\hat{H}$, a set of orthonormal reference states $\{\ket{\phi_i}\}_{i=0}^{K-1}$, a parameterized unitary $U(\theta)$, and ordered weights $w_0 > w_1 > \dots > w_{K-1}$. First, as a reminder, the Hubbard Hamiltonian can be written as
+
+\begin{equation}
+    H = -t \sum_{\langle i, j \rangle, \sigma} (c_{i\sigma}^{\dagger} c_{j\sigma} + c_{j\sigma}^{\dagger} c_{i\sigma}) + U \sum_i n_{i\uparrow} n_{i\downarrow}.
+\end{equation}
+We can map this Hamiltonian to a qubit Hamiltonian using the Jordan–Wigner transformation, which we already discussed in VQE chapter. After the transformation, we adopt the following mode ordering:
+
+\[
+(1\uparrow,2\uparrow,\dots,L\uparrow,1\downarrow,2\downarrow,\dots,L\downarrow).
+\]
+Accordingly, a fermionic occupation-number basis state is mapped to the qubit basis as
+
+\[
+|n_{1\uparrow},n_{2\uparrow},\dots,n_{L\uparrow},n_{1\downarrow},n_{2\downarrow},\dots,n_{L\downarrow}\rangle.
+\]
+For example, for \(L=4\), the site-basis configuration
+
+\[
+|\uparrow,\downarrow,\uparrow,\downarrow\rangle
+\]
+corresponds to
+
+\[
+n_{\uparrow}=(1,0,1,0),\qquad n_{\downarrow}=(0,1,0,1),
+\]
+and therefore maps to the qubit state
+
+\[
+|1010\,0101\rangle.
+\]
+Next, we choose a set of orthonormal reference states $\{\ket{\phi_i}\}_{i=0}^{K-1}$. To choose these states we first decide which sector of the Hilbert space we want to work in. For example, consider the half-filling sector for two lattice sizes $L = 2$ and $L = 4$. For $L = 2$ we take $N_{\uparrow} = N_{\downarrow} = 1$, and for $L = 4$ we take $N_{\uparrow} = N_{\downarrow} = 2$. We can then choose our reference states to be computational basis states within the chosen sector. For example, in the $L = 2$ case we may choose
+
+\begin{align*}
+    \ket{\uparrow \downarrow, 0} & = \ket{1010}, \\
+    \ket{0, \uparrow \downarrow} & = \ket{0101},\\
+    \ket{\uparrow, \downarrow} & = \ket{1001}, \\
+    \ket{\downarrow, \uparrow} & = \ket{0110}.
+\end{align*}
+
+Similarly, for the $L = 4$ case, some possible reference states are
+
+\begin{align*}
+    \ket{\uparrow \downarrow, \uparrow \downarrow, 0, 0} & = \ket{1100\,1100}, \\
+    \ket{\uparrow \downarrow, 0, \uparrow \downarrow, 0} & = \ket{1010\,1010},\\
+    \ket{\uparrow \downarrow, 0, 0, \uparrow \downarrow} & = \ket{1001\,1001}, \\
+    \ket{0, \uparrow \downarrow, \uparrow \downarrow, 0} & = \ket{0110\,0110},
+    \text{etc.}
+\end{align*}
+
+Since these states are orthonormal, in principle they may be chosen arbitrarily as long as they lie in the same symmetry sector. However, it is advantageous to choose reference states that are sufficiently different from one another in order to improve the chances of converging to the global minimum. One simple way to quantify this difference is through the Hamming distance \cite{Hamming}. The Hamming distance between two bit strings is defined as the number of positions at which the corresponding bits differ.
+
+Thus, we may choose reference states with large Hamming distance from each other. For example, in the $L = 2$ case, we can choose $\ket{\uparrow \downarrow, 0} = \ket{1010}$ and $\ket{0, \uparrow \downarrow} = \ket{0101}$ as reference states since they have a Hamming distance of 4, which is the maximum possible for four-bit strings. Notice that to go from $\ket{\uparrow \downarrow, 0}$ to $\ket{0, \uparrow \downarrow}$ we apply the creation and annihilation operators in the following order:
+
+\begin{equation}
+    \ket{0, \uparrow \downarrow} = c_{1\downarrow}^{\dagger} c_{1\uparrow}^{\dagger} c_{2\uparrow} c_{2\downarrow} \ket{\uparrow \downarrow, 0}.
+\end{equation}
+Here we used exactly four creation and annihilation operators, which is equal to the Hamming distance between the two states. In general, the Hamming distance between two occupation-number states corresponds to the number of fermionic creation and annihilation operators required to transform one state into the other. Therefore, maximizing the Hamming distance provides a useful heuristic for selecting diverse reference states.
+
+Finally, we should be able to use the ansatz for Hubbard model we derived in the previous chapter to complete this computation. We can do this similarly for the t-J model. Our next Act will bring all of our methods together and we will perform the computation for the Tight-Binding, Hubbard and t-J model.
+\end{document}

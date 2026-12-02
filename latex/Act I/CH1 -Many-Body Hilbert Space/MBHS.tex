@@ -1,0 +1,214 @@
+\documentclass[../../thesis.tex]{subfiles}   
+
+\begin{document}
+
+\chapter{Many-Body Quantum Mechanics}
+
+This chapter and the next two chapters will be dedicated to the study of many-body quantum mechanics. In this chapter, we will introduce the concept of the many-body Hilbert space and discuss the challenges of solving the many-body problem. We will also discuss the concept of identical particles and how it leads to the classification of particles into bosons and fermions. Finally, we will introduce the Slater determinant as a method for constructing antisymmetric wavefunctions for fermions and discuss the occupation number representation as a convenient way to label many-body states. All three chapters in this Act are based on the first few chapters of Fetter and Walecka's book \emph{Quantum Theory of Many-Particle Systems} \cite{fetter1971quantum}. This chapter specifically introduces identical particles and Slater determinants in a similar way as Chapter 5 of Griffiths and Schroeter's \emph{Introduction to Quantum Mechanics} \cite{Griffiths_2018}. If the reader is interested in a more detailed treatment of this subject, I highly recommend reading the relevant sections of these two books.
+
+\section{The Many-Body Problem}
+
+Let us consider a system of $N$ quantum particles, such that each particle is described by a single-particle Hilbert space $\mathcal{H}$. Then, in our familiar quantum formulation, 
+
+The state of the entire system is described by the wavefunction,
+
+\begin{equation}
+    \Psi( x_1, x_2, \ldots, x_N,t) \in \mathcal{H}^{\otimes N}
+\end{equation}
+where $x_i$ denotes the spatial and spin degrees of freedom of the $i^{th}$ particle. The full Hilbert space describing the system is thus the tensor product of $N$ single-particle Hilbert spaces, $\mathcal{H}^{\otimes N}$, which will be denoted by $\mathcal{H}_N$. 
+
+
+
+The Hamiltonian $\hat{H}$ of the system typically consists of a kinetic term $\hat{T}$ and a potential term $V$. The kinetic term is usually a sum of single-particle kinetic energy operators $\hat{T}(x_i)$ acting on the $i^{th}$ particle, while the potential term is a sum of two-body interaction potentials $V(x_i, x_j)$ between pairs of particles. Thus, the Hamiltonian can be written as
+
+\begin{equation}
+    \hat{H} = \sum_{i=1}^N \hat{T}(x_i) +  \sum_{i<j} V(x_i, x_j).
+\end{equation}
+ A simple example of such a Hamiltonian can be the hydrogen molecule, where $\hat{T}(x_i)$ takes the form.
+
+\begin{equation}
+    \hat{T}(x_i) = -\frac{\hbar^2}{2m} \nabla_i^2
+\end{equation}
+and the potential term $V(x_i, x_j)$ includes the Coulomb interactions between the electrons and the nuclei, as well as the electron-electron repulsion. 
+
+
+
+The time evolution of the many-particle wavefunction $\Psi$ is governed by the time-dependent Schrödinger equation
+
+\begin{equation}
+    i\hbar \frac{\partial}{\partial t} \Psi(x_1, x_2, \ldots, x_N, t) = \hat{H} \Psi(x_1, x_2, \ldots, x_N, t).
+\end{equation}
+In theory, solving this equation would provide a complete description of the system's dynamics. However, in practice, solving this equation is very challenging as the number of particles increases. The primary issue is the exponential growth of the Hilbert space. For instance, assume each single-particle system has $d$ degrees of freedom, then, 
+
+\begin{equation}
+    \text{dim}(\mathcal{H}_N) = d^N.
+\end{equation}
+Thus, even for a lower number of particles, the dimension can be extremely large. For instance take $d = 4$ and $N = 10$, then $\text{dim}(\mathcal{H}_N) = 4^{10} = 1,048,576$. 
+
+Despite these challenges, we can still make progress in understanding many-body systems by examining certain structures and developing formalisms to better understand their physics. 
+
+
+\section{Identical Particles}
+In classical mechanics, particles are distinguishable: we can label and track each particle individually. On the other hand, quantum mechanics treats particles of the same type as indistinguishable. This means that if we have a system of $N$ identical particles, such as electrons, we cannot label or track them individually. Let us again consider our system of $N$ particles,
+
+\begin{equation}
+    \Psi( x_1, x_2, \ldots, x_N,t).
+\end{equation}
+To further understand the implications of indistinguishability, consider that if we exchange the coordinates of any two particles $i$ and $j$, the physical state of the system—up to a global phase factor—remains unchanged. Mathematically, this can be expressed as
+
+\begin{equation}
+    \Psi( x_1, \ldots, x_i, \ldots, x_j, \ldots, x_N,t) = e^{i\theta} \Psi( x_1, \ldots, x_j, \ldots, x_i, \ldots, x_N,t).
+\end{equation}
+where $e^{i\theta}$ is a global phase factor. Now, to learn more about the nature of this phase factor, we can perform two successive exchanges of the same pair of particles, which would lead us back to the original configuration; thus, we have
+
+\begin{equation}
+    \Psi( x_1, \ldots, x_i, \ldots, x_j, \ldots, x_N,t) = e^{2i\theta} \Psi( x_1, \ldots, x_i, \ldots, x_j, \ldots, x_N,t).
+\end{equation}
+This implies that $e^{2i\theta} = 1$ and thus $e^{i\theta} = \pm 1$ giving us the final result
+
+\begin{equation}
+    \Psi( x_1, \ldots, x_i, \ldots, x_j, \ldots, x_N,t) = \pm \Psi( x_1, \ldots, x_j, \ldots, x_i, \ldots, x_N,t).
+\end{equation}
+As a result of this mathematical property, we naturally arrive at two classes of particles: bosons, described by symmetric wavefunctions (with the $+$ sign), and fermions, described by antisymmetric wavefunctions (with the $-$ sign). 
+
+
+
+This distinction of particles displays fundamental differences in their physical behavior. For instance, let us again swap the coordinates $i$ and $j$ in the case of fermions, we have
+
+\begin{equation}
+    \Psi( x_1, \ldots, x_i, \ldots, x_j, \ldots, x_N,t) = - \Psi( x_1, \ldots, x_j, \ldots, x_i, \ldots, x_N,t).
+\end{equation}
+Now, if we put two fermions in the same state, that is $x_i = x_j$, then we have
+
+\begin{equation}
+    \Psi( x_1, \ldots, x_i, \ldots, x_i, \ldots, x_N,t) = - \Psi( x_1, \ldots, x_i, \ldots, x_i, \ldots, x_N,t).
+\end{equation}
+which implies
+
+\begin{equation}
+    \Psi = 0.
+\end{equation}
+Thus, we have just derived the \textbf{Pauli Exclusion Principle}, which states that no two fermions can occupy the same quantum state. Now, in the case of bosons, it is easy to see that there are no such restrictions on the occupation of states due to the symmetric wavefunction. These properties of bosons lead to phenomena such as Bose-Einstein condensation. 
+
+\section{Slater Determinants}
+
+As discussed in the previous section, fermions are described by antisymmetric wavefunctions under particle exchange. However, constructing such antisymmetric wavefunctions is not trivial. For instance, let us consider a system of two fermions, two single-particle orbitals $\phi_a(x_1)$ and $\phi_b(x_2)$. Then a naive construction would be:
+
+
+
+\begin{equation}
+    \Psi(x_1, x_2) = \phi_a(x_1) \phi_b(x_2).
+\end{equation}
+Now, let us exchange the coordinates of the two particles. We have
+
+\begin{equation}   
+	 \Psi(x_2, x_1) = \phi_a(x_2) \phi_b(x_1).
+\end{equation}
+Clearly, we see that
+
+\begin{equation}
+    \Psi(x_1, x_2) \neq - \Psi(x_2, x_1),
+\end{equation}
+violating the antisymmetry requirement for fermions. Now, two fermions are small enough that we can pretty easily recognize a way to construct an antisymmetric wavefunction by using a sum of the two possible configurations of the particles in the orbitals $\phi_a$ and $\phi_b$. This leads us to the following construction:
+
+\begin{equation}   
+	 \Psi(x_1, x_2) = \frac{1}{\sqrt{2}} \left( \phi_a(x_1) \phi_b(x_2) - \phi_a(x_2) \phi_b(x_1) \right).
+\end{equation}
+Now, if we exchange the coordinates of the two particles, we have
+
+\begin{equation}  
+	  \Psi(x_2, x_1) = \frac{1}{\sqrt{2}} \left( \phi_a(x_2) \phi_b(x_1) - \phi_a(x_1) \phi_b(x_2) \right) = - \Psi(x_1, x_2),
+\end{equation}
+satisfying the antisymmetry requirement for fermions. Note that we had to perform a total of $2! = 2$ permutations for $N = 2$. Now, let us try to do this again for $N = 10$. Well, maybe not, as that would be a total of $10! = 3,628,800$ permutations, which is not ideal to construct by hand (or for sanity). Fortunately, there is a compact method for constructing antisymmetric wavefunctions for any number of fermions: the Slater determinant. Let us go back into the case of $N = 2$ and write it as a determinant:
+
+\begin{equation}   
+	 \Psi(x_1, x_2) = \frac{1}{\sqrt{2!}} \begin{vmatrix}
+\phi_a(x_1) & \phi_b(x_1) \\
+\phi_a(x_2) & \phi_b(x_2)
+\end{vmatrix}.
+\end{equation}
+We can easily verify that this determinant gives us the same antisymmetric wavefunction as before. It turns out that such a structure can easily be generalized to any number of fermions. So for $N$ fermions occupying $N$ single-particle orbitals $\phi_1, \phi_2, \ldots, \phi_N$, the antisymmetric wavefunction can be constructed as a Slater determinant as follows:
+
+\begin{equation}  
+	  \Psi(x_1, x_2, \ldots, x_N) = \frac{1}{\sqrt{N!}} \begin{vmatrix}
+\phi_1(x_1) & \phi_2(x_1) & \ldots & \phi_N(x_1) \\
+\phi_1(x_2) & \phi_2(x_2) & \ldots & \phi_N(x_2) \\
+\vdots & \vdots & \ddots & \vdots \\
+\phi_1(x_N) & \phi_2(x_N) & \ldots & \phi_N(x_N)
+\end{vmatrix}.
+\end{equation}
+Now, say we want to exchange the particles with coordinates $i$ and $j$, we can see that this is equivalent to swapping the $i^{th}$ and $j^{th}$ rows of the determinant, which would lead to a change in sign of the determinant, thus satisfying the antisymmetry requirement for fermions. Additionally, we can see that the Slater determinant adheres to the Pauli exclusion principle. If we have two particles occupying the same orbital, say $\phi_a$, then we would have two identical columns in the determinant, and thus the determinant would evaluate to zero, which is consistent with the Pauli exclusion principle.
+
+
+
+Thus, the Slater determinant provides us with an efficient way to construct antisymmetric wavefunctions for any number of fermions.
+
+\section{Occupation Number Representation}
+Let us look back at the Slater determinant for $N=2$ fermions occupying two single-particle orbitals $\phi_a$ and $\phi_b$. The antisymmetric wavefunction can be written as
+
+
+
+\begin{equation}
+\Psi(x_1,x_2)=\frac{1}{\sqrt{2!}}
+\begin{vmatrix}
+\phi_a(x_1) & \phi_a(x_2) \\
+\phi_b(x_1) & \phi_b(x_2)
+\end{vmatrix}.
+\end{equation}
+Notice that the wavefunction is completely determined by the set of single-particle orbitals that appear in the determinant. In other words, the many-body state is specified by which orbitals are occupied. To illustrate this point more clearly, suppose we have four single-particle orbitals available,
+
+\[
+\{\phi_a,\phi_b,\phi_c,\phi_d\}.
+\]
+If two fermions occupy the orbitals $\phi_a$ and $\phi_c$, the corresponding wavefunction is
+
+
+
+\begin{equation}
+\Psi_{ac}(x_1,x_2)=\frac{1}{\sqrt{2!}}
+\begin{vmatrix}
+\phi_a(x_1) & \phi_a(x_2) \\
+\phi_c(x_1) & \phi_c(x_2)
+\end{vmatrix}.
+\end{equation}
+Similarly, if the particles occupy orbitals $\phi_b$ and $\phi_d$, the wavefunction becomes
+
+
+
+\begin{equation}
+\Psi_{bd}(x_1,x_2)=\frac{1}{\sqrt{2!}}
+\begin{vmatrix}
+\phi_b(x_1) & \phi_b(x_2) \\
+\phi_d(x_1) & \phi_d(x_2)
+\end{vmatrix}.
+\end{equation}
+Thus, many different many-body states correspond simply to different choices of occupied orbitals. This observation motivates a simpler way to label fermionic states: instead of writing the full antisymmetric wavefunction, we can specify which orbitals are occupied. This leads to the occupation-number representation. In this representation, the many-body state is written in the form:
+
+\begin{equation}
+    \ket{n_1, n_2, \ldots},
+\end{equation}
+where $n_i$ is the occupation number of the $i^{th}$ orbital such that
+
+\begin{equation}
+    n_i = \begin{cases}
+        1 & \text{if the $i^{th}$ orbital is occupied} \\
+        0 & \text{if the $i^{th}$ orbital is unoccupied}
+    \end{cases}.
+\end{equation}
+For example, the state denoted as $\Psi_{ac}$, where orbitals $\phi_a$ and $\phi_c$ are occupied, can be represented in occupation number notation as follows:
+
+\begin{equation}
+    \ket{1_a, 0_b, 1_c, 0_d},
+\end{equation}
+If we adopt an ordering convention for the orbitals, such as $\{\phi_a, \phi_b, \phi_c, \phi_d\}$, then the state can be represented as a sequence of occupation numbers corresponding to this order:
+
+\begin{equation}   
+	 \ket{1, 0, 1, 0}.
+\end{equation}
+Similarly, for the state $\Psi_{bd}$, in which $\phi_b$ and $\phi_d$ are occupied, the occupation number representation uses the same orbital ordering and makes the notation clear:
+
+\begin{equation}
+    \ket{0, 1, 0, 1}.
+\end{equation}
+Essentially, the occupation number representation provides us with a convenient way to label many-body states without having to write out the full antisymmetric wavefunction. Additionally, this representation is particularly useful once we develop algebraic methods for manipulating these states. This will be the focus of the next chapter, where we will introduce the second quantization formalism, which provides powerful tools for working with many-body systems in the occupation-number representation.
+\end{document}

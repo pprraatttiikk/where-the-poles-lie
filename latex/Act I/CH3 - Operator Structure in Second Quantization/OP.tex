@@ -1,0 +1,128 @@
+\documentclass[../../thesis.tex]{subfiles}   
+
+\begin{document}
+
+\chapter{Many-Body Operators in Second Quantization}
+
+
+\section{From First Quantization to Second Quantization}
+
+In the previous chapter we introduced the algebra of fermionic creation and annihilation operators and constructed the fermionic Fock space. Now, we track back to our original motivation for introducing these operators, which was to provide a convenient framework for describing many-body quantum systems. So, this chapter is dedicated to showing how our wavefunction description of many-body systems can be reformulated in terms of these operators.
+
+
+We begin by considering a general one-body operator in first quantization. Such an operator acts independently on each particle and can be written as
+
+\begin{equation}
+\hat{O} = \sum_{i=1}^N o(x_i),
+\end{equation}
+where $o(x)$ is a single-particle operator acting on the coordinates of one particle.
+
+To express this operator in second quantization, we introduce a complete orthonormal set of single-particle states $\{\phi_i(x)\}$ that span the single-particle Hilbert space. Any many-body state can be expanded in terms of these orbitals, and the action of $\hat{O}$ can be expressed through its matrix elements in this basis. We define
+
+\begin{equation}
+O_{ij} = \int dx \, \phi_i^*(x)\, o(x)\, \phi_j(x)
+= \langle i | o | j \rangle .
+\end{equation}
+The quantity $O_{ij}$ represents the amplitude for a particle to transition from orbital $j$ to orbital $i$ under the action of the operator $o(x)$.
+
+We now claim that the second-quantized form of the operator $\hat{O}$ is given by
+
+\begin{equation}
+\hat{O} =
+\sum_{ij} O_{ij} \, c_i^\dagger c_j .
+\end{equation}
+To understand this expression, consider the action of $c_j$ on a many-body state: it removes a particle from orbital $j$, while $c_i^\dagger$ creates a particle in orbital $i$. The combined operator $c_i^\dagger c_j$ therefore describes the process in which a particle is transferred from orbital $j$ to orbital $i$. Summing over all $i$ and $j$, weighted by the matrix elements $O_{ij}$, reproduces the action of the one-body operator on the entire system.
+
+More formally, one can verify that this operator acts correctly on arbitrary many-body states by evaluating its action on a Slater determinant or occupation-number basis state. The resulting expression matches the action of the first-quantized operator $\hat{O}$, confirming the equivalence of the two representations.
+
+Thus, a general one-body operator can be written in second quantization as
+
+\begin{equation}
+\hat{O} =
+\sum_{ij} \langle i | o | j \rangle \, c_i^\dagger c_j .
+\end{equation}
+This result provides a powerful and compact representation of physical observables. In particular, it allows the dynamics of many-particle systems to be expressed entirely in terms of creation and annihilation operators, eliminating the need to work explicitly with many-body wavefunctions.
+
+In the following sections we extend this construction to two-body interaction terms and derive the general form of the many-body Hamiltonian in second quantization.
+
+\section{Two-Body Interaction Operators}
+
+We now extend the formalism developed in the previous section to include interactions between particles. In first quantization, interactions are typically described by a two-body operator of the form
+
+\begin{equation}
+\hat{V} = \sum_{i<j} V(x_i,x_j),
+\end{equation}
+where $V(x_i,x_j)$ represents the interaction potential between particles $i$ and $j$. This form arises naturally in systems where interactions depend only on pairs of particles, such as the Coulomb interaction between electrons.
+
+To express this operator in second quantization, we again introduce a complete orthonormal basis of single-particle states $\{\phi_i(x)\}$. The two-body interaction can then be represented in this basis through its matrix elements
+
+\begin{equation}
+V_{ijkl} =
+\langle ij | V | kl \rangle
+=
+\int dx\, dx'\,
+\phi_i^*(x)\phi_j^*(x')\, V(x,x')\, \phi_k(x)\phi_l(x').
+\end{equation}
+These matrix elements describe the amplitude for two particles initially occupying orbitals $k$ and $l$ to scatter into orbitals $i$ and $j$ under the action of the interaction potential.
+
+In second quantization, such a process corresponds to removing two particles from orbitals $k$ and $l$, and creating two particles in orbitals $i$ and $j$. This is represented by the operator product
+
+\[
+c_i^\dagger c_j^\dagger c_l c_k.
+\]
+Summing over all possible initial and final orbitals, the two-body interaction operator can be written as
+
+\begin{equation}
+\hat{V} =
+\frac{1}{2}
+\sum_{ijkl}
+V_{ijkl}
+c_i^\dagger c_j^\dagger c_l c_k.
+\end{equation}
+The factor of $\frac{1}{2}$ ensures that each pair of particles is counted only once, avoiding double counting of interaction terms.
+
+This expression provides a compact representation of interactions in fermionic systems. The fermionic anticommutation relations automatically enforce the antisymmetry of the many-body wavefunction, ensuring that the interaction operator respects the exchange statistics of identical particles.
+
+The structure of this operator has a clear physical interpretation: particles are removed from orbitals $k$ and $l$ and re-created in orbitals $i$ and $j$, corresponding to a scattering process between two particles. Such interaction terms play a central role in describing correlated quantum systems.
+
+In the next section we combine the one-body and two-body contributions to obtain the general form of the many-body Hamiltonian in second quantization.
+
+\section{General Many-Body Hamiltonian}
+
+Combining the results of the previous sections, we can now write the most general form of a fermionic many-body Hamiltonian in second quantization. The Hamiltonian consists of a one-body term, describing single-particle dynamics, and a two-body term, describing interactions between particles. It can be expressed as
+
+\begin{equation}
+\hat{H} =
+\sum_{ij} t_{ij} c_i^\dagger c_j
++
+\frac{1}{2}
+\sum_{ijkl}
+V_{ijkl}
+c_i^\dagger c_j^\dagger c_l c_k.
+\end{equation}
+The coefficients $t_{ij}$ represent the matrix elements of the single-particle operator, and are given by
+
+\begin{equation}
+t_{ij} = \langle i | \hat{t} | j \rangle,
+\end{equation}
+where $\hat{t}$ typically includes contributions from the kinetic energy and external potentials. The first term therefore describes processes in which a particle is removed from orbital $j$ and created in orbital $i$, corresponding physically to the motion of particles between different single-particle states.
+
+The coefficients $V_{ijkl}$ encode the interaction between particles, and were defined in the previous section as
+
+\begin{equation}
+V_{ijkl} = \langle ij | V | kl \rangle.
+\end{equation}
+The second term describes two-particle processes in which particles are removed from orbitals $k$ and $l$, and created in orbitals $i$ and $j$. This corresponds to scattering between pairs of particles due to interactions.
+
+This form of the Hamiltonian provides a unified description of both non-interacting and interacting quantum systems. In the absence of interactions, the Hamiltonian reduces to the one-body term
+
+\begin{equation}
+\hat{H} = \sum_{ij} t_{ij} c_i^\dagger c_j,
+\end{equation}
+which describes independent particles moving in an external potential. The inclusion of the two-body term introduces correlations between particles and gives rise to the rich behavior observed in interacting quantum systems.
+
+The second-quantized representation has the important advantage that it does not refer to individual particle labels, but instead describes the system in terms of occupation of single-particle states. The fermionic anticommutation relations ensure that the resulting Hamiltonian automatically respects the antisymmetry of the many-body wavefunction.
+
+In many physical systems, the structure of the matrix elements $t_{ij}$ and $V_{ijkl}$ is determined by the underlying geometry and interactions of the system. In particular, when the single-particle states correspond to localized orbitals on a lattice, this general Hamiltonian naturally leads to simplified models such as tight-binding and Hubbard Hamiltonians.
+
+\end{document}

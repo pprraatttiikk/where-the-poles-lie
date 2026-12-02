@@ -1,0 +1,561 @@
+\documentclass[../../thesis.tex]{subfiles}   
+
+\begin{document}
+
+\chapter{Greens Function Example Calculations}
+
+In this chapter we will demonstrate how to calculate the Green's function and spectral function for two simple models: the tight-binding model and the 2-site Hubbard model. These models will be used later in the thesis to benchmark the numerical methods developed. The calculation for the tight-binding model is relatively straightforward and involves the most general definition of the Green's function. The 2-site Hubbard model is slightly more involved and requires diagonalizing the Hamiltonian in different electron number subspaces and then computing the Green's function using the Lehmann representation discussed in chapter X (theory placeholder). The Lehmann representation is also core to the numerical methods developed later in the thesis so it is important to understand how to use it in practice in a simple model.
+\section{Tight-Binding Model}
+
+The tight binding model is a simple model of non-interacting electrons hopping on a lattice. The periodic tight-binding model simply adds the condition that the lattice is periodic. The Hamiltonian for the periodic tight-binding model is given by:
+\begin{equation} \label{Htight}
+    \boxed{H = -t \sum_{i,\sigma} (c_{i\sigma}^\dagger c_{i+1\sigma} + c_{i+1\sigma}^\dagger c_{i\sigma}),}
+\end{equation}
+where $t$ is the hopping parameter, $c_{i\sigma}^\dagger$ ($c_{i\sigma}$) is the creation (annihilation) operator for an electron with spin $\sigma$ at site $i$. 
+\subsection{Transformation of $H$ to $k$-space}
+While it is viable to directly diagonalize the Hamiltonian above, it is easier to work in momentum space (k-space). The Fourier transformation to k-space is given by:
+\begin{equation} \label{Cfourier}
+    \boxed{c_{i\sigma} = \frac{1}{\sqrt{N}} \sum_k e^{ikR_i} c_{k\sigma},}
+\end{equation}
+where $N$ is the number of lattice sites, $R_i$ is the position of site $i$ and $k$ is the wavevector. The inverse transformation is given by \footnote{$R_i$ in this case can just be replaced with $R_i = ia$, however, this leads to confusion with the site $i$ and the imaginary number $i$. Hence, to help the reader any term relating to the site $i$ will include $i$ only in the subscript. Using $i$ as position is helpful in staying notationally consistent with further calculations.}:
+\begin{equation} \label{Cinfourier}
+   \boxed{c_{k\sigma} = \frac{1}{\sqrt{N}} \sum_i e^{-ikR_i} c_{i\sigma},}
+\end{equation}
+with the same definitions for variables as (\ref{Cfourier}). Now, the two terms in the Hamiltonian (\ref{Htight}) are just Hermitian conjugates of each other, so it suffices that we transform one of them and then take the Hermitian conjugate to get the other. We start with transform the first term:
+\begin{align*}
+    \sum_{i,\sigma} c_{i\sigma}^\dagger c_{i+1\sigma} &= \sum_{i,\sigma} \left( \frac{1}{\sqrt{N}} \sum_{k'} e^{-ik'R_i} c_{k'\sigma}^\dagger \right) \left( \frac{1}{\sqrt{N}} \sum_k e^{ikR_{i+1}} c_{k\sigma} \right), \\
+    &= \frac{1}{N} \sum_{i,\sigma} \sum_{k,k'} e^{i(kR_{i+1} - k'R_i)} c_{k'\sigma}^\dagger c_{k\sigma}, \\
+    &= \frac{1}{N} \sum_{\sigma} \sum_{k,k'} c_{k'\sigma}^\dagger c_{k\sigma}e^{ik a} \left( \sum_i e^{i(k - k')R_i}  \right).
+\end{align*}
+Now, the term in the parenthesis is a Kronecker delta ($\delta_{k,k'}$) times $N$, since the sum over $i$ is non-zero only when $k=k'$. Thus, we have:
+\begin{equation*}
+    \sum_{i,\sigma} c_{i\sigma}^\dagger c_{i+1\sigma} = \sum_{\sigma} \sum_{k} c_{k\sigma}^\dagger c_{k\sigma} e^{ika}.
+\end{equation*}
+Taking the Hermmitian conjugate, we get:
+\begin{equation*}
+    \sum_{i,\sigma} c_{i+1\sigma}^\dagger c_{i\sigma} = \sum_{\sigma} \sum_{k} c_{k\sigma}^\dagger c_{k\sigma} e^{-ika}.
+\end{equation*}
+Substituting these two results back into the Hamiltonian (\ref{Htight}),
+\begin{equation*}
+    H = -t \sum_{\sigma} \sum_{k} c_{k\sigma}^\dagger c_{k\sigma} (e^{ika} + e^{-ika}) = \sum_{\sigma} \sum_{k} c_{k\sigma}^\dagger c_{k\sigma} (-2t \cos(ka)).
+\end{equation*}
+We can define $\epsilon(k) = -2t \cos(ka)$ as the dispersion relation for the tight-binding model, so that our final Hamiltonian in k-space is:
+\begin{equation} \label{Htightk}
+    \boxed{H = \sum_{k,\sigma} \epsilon(k) c_{k\sigma}^\dagger c_{k\sigma}.}
+\end{equation}
+\subsection{Greens Function Calculation}
+Now, we can calculate the Green's function in $k$-space using the definition:
+\begin{equation} \label{Gdef}
+   \boxed{G_{k\sigma}(t) = -i \Theta(t) \langle \{ c_{k\sigma}(t), c_{k\sigma}^\dagger(0) \} \rangle,}
+\end{equation}
+where $\Theta(t)$ is the Heaviside step function, $\{ , \}$ is the anticommutator and the time dependence of the operators is given by the Heisenberg picture:
+\begin{equation} \label{HeisOp}
+    \hat{O}(t) = e^{iHt} \hat{O} e^{-iHt}.
+\end{equation}
+where $\hat{O}$ is any operator and $\hat{O}(0) = \hat{O}$. Now, we calculate the time evolution of the annihilation operator $c_{k\sigma}(t)$ using (\ref{HeisOp}) and the Hamiltonian (\ref{Htightk}) as follows  :
+\begin{align*}
+    i \frac{d}{dt} c_{k\sigma}(t) &= [c_{k\sigma}(t), H], \\
+    &= [c_{k\sigma}(t), H],\\
+    & = [e^{iHt} c_{k\sigma} e^{-iHt}, H].\\
+    \end{align*}
+We can then use the property that $[AB,C] = A[B,C] + [A,C]B$ alongside with the fact that $[e^{iHt}, H] = 0$ to write:
+\begin{align*}
+    [e^{iHt} c_{k\sigma} e^{-iHt}, H] &= e^{iHt} [c_{k\sigma}, H] e^{-iHt}, \\
+    &= e^{iHt} (-\epsilon(k) c_{k\sigma}) e^{-iHt}, \\
+    &= -\epsilon(k) c_{k\sigma}(t).
+\end{align*}
+So the solution to this differential equation is \footnote{This is a standard result. If we have differential equation of the form $\frac{dx(t)}{dt}=-a x(t)$, then the solution is given by $x(t) = x(0) e^{-at}$.}:
+\begin{equation*}
+   \boxed{c_{k\sigma}(t) = c_{k\sigma} e^{-i \epsilon(k) t}.}
+\end{equation*}
+Now, we can subsitute this result back into the definition of the Greens function (\ref{Gdef}):
+\begin{align*}
+    G_{k\sigma}(t) &= -i \Theta(t) \langle \{ c_{k\sigma} e^{-i \epsilon(k) t}, c_{k\sigma}^\dagger \} \rangle, \\
+    &= -i \Theta(t) e^{-i \epsilon(k) t} \langle \{ c_{k\sigma}, c_{k\sigma}^\dagger \} \rangle, \\
+   &= -i \Theta(t) e^{-i \epsilon(k) t}.
+\end{align*}
+So, we have the Greens function
+\begin{equation}
+    \boxed{G_{k\sigma}(t) = -i \Theta(t) e^{-i \epsilon(k) t}.}
+\end{equation}
+Now, we can Fourier transform this result to get the Greens function in frequency space:
+\begin{align*}
+    G_{k\sigma}(\omega) &= \int_{-\infty}^{\infty} dt \, e^{i (\omega + i \eta) t} G_{k\sigma}(t), \\
+    &= \int_{0}^{\infty} dt \, e^{i (\omega + i \eta) t} (-i) e^{-i \epsilon(k) t}, \\
+    &= -i \left[ \frac{e^{i (\omega - \epsilon(k) + i \eta) t}}{i (\omega - \epsilon(k) + i \eta)} \right]_{0}^{\infty}, \\
+    &= \frac{1}{\omega - \epsilon(k) + i \eta}.
+\end{align*}
+So, we have the Greens function in frequency space given by:
+\begin{equation}
+    \boxed{G_{k\sigma}(\omega) = \frac{1}{\omega - \epsilon(k) + i \eta}.}
+\end{equation}
+Thus, this is the final result for the Greens function of the tight-binding model in frequency space.
+\subsection{Spectral Function Calculation}
+Now that we have a $G_{k\sigma}(\omega)$, we can use this result to calculation the spectral function given by:
+\begin{equation*}
+    A(k, \omega) = -\frac{1}{\pi} \text{Im} G_{k\sigma}(\omega).
+\end{equation*}
+Substituting our result for the Greens function, we get:
+\begin{align*}
+    A(k, \omega) &= -\frac{1}{\pi} \text{Im} \left( \frac{1}{\omega - \epsilon(k) + i \eta} \right), \\
+    &= -\frac{1}{\pi} \text{Im} \left( \frac{\omega - \epsilon(k) - i \eta}{(\omega - \epsilon(k))^2 + \eta^2} \right), \\
+    &= \frac{1}{\pi} \frac{\eta}{(\omega - \epsilon(k))^2 + \eta^2}.
+\end{align*}
+So, we have the spectral function given by:
+\begin{equation}
+    \boxed{A(k, \omega) = \frac{1}{\pi} \frac{\eta}{(\omega - \epsilon(k))^2 + \eta^2}.}
+\end{equation}
+In the limit $\eta \to 0$, this becomes a delta function\footnote{
+For a function to be a delta function it must satisfy the following property:
+$
+    \int_{-\infty}^{\infty} f_\eta(x) dx = c,
+$
+for some constant $c$ and the $\lim_{\eta \to 0} f_\eta(x) = 0$ for all $x \neq 0$. In our case, we have:
+\begin{equation*}
+    \int_{-\infty}^{\infty} A(k, \omega) d\omega = \int_{-\infty}^{\infty} \frac{1}{\pi} \frac{\eta}{(\omega - \epsilon(k))^2 + \eta^2} d\omega = 1,
+\end{equation*}
+which satisfies the first property with $c=1$. The second property is also satisfied since for $\omega \neq \epsilon(k)$, we have:
+\begin{equation*}
+    \lim_{\eta \to 0} A(k, \omega) = \lim_{\eta \to 0} \frac{1}{\pi} \frac{\eta}{(\omega - \epsilon(k))^2 + \eta^2} = 0.
+\end{equation*}
+}:
+\begin{equation} \label{spectraltight}
+    \boxed{A(k, \omega) = \delta(\omega - \epsilon(k)).}
+\end{equation}
+We can also show this using the relationship \footnote{This result comes from a result in complex analysis called the Sokhotski–Plemelj theorem, which says:
+\[
+\lim_{\eta \to 0} \frac{1}{x \pm i \eta} = \mathcal{P} \left( \frac{1}{x} \right) \mp i \pi \delta(x),
+\]
+where $\mathcal{P}$ is the Cauchy principal value. In this case our Cauchy principal value is a real number and does not contribute to the imaginary part. So, we obtain the result in \eqref{Sokhotski}.}:
+\begin{equation}\label{Sokhotski}
+    \lim_{\eta \to 0} \text{Im} \left( \frac{1}{\omega \pm i \eta} \right) = \mp \pi \delta(\omega).
+\end{equation}
+Now, using this result, we can see that in the limit $\eta \to 0$, our spectral function becomes:
+\begin{equation}
+    A(k, \omega) = \delta(\omega - \epsilon(k)).
+\end{equation}
+which is the same result as above (\ref{spectraltight}). The spectral function for the tight binding model shown in figure \ref{fig:tightbinding_spectral} shows a single peak at $\epsilon(k) = -2t \cos(ka)$ with a breadth determined by $\eta$. We only have one peak becuase the model is non-interacting and thus there are no additional excitations. 
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{missing-assets/TightBindingSpectral.pdf}
+    \caption{Spectral function $A(k, \omega)$ for the tight-binding model with $\epsilon(k)=0$ and $\eta=0.15$ which dictates the breadth of the peak such that as $\eta \to 0$, we approach $\delta(\omega - \epsilon(k))$. The spectral function shows a peak at the dispersion relation $\epsilon(k) = -2t \cos(ka)$.}
+    \label{fig:tightbinding_spectral}
+\end{figure}
+\section{2-Site Hubbard Model}
+
+where $U$ is the on-site interaction strength and $n_{i\sigma} = c_{i\sigma}^\dagger c_{i\sigma}$ is the number operator for electrons with spin $\sigma$ at site $i$. For this particular example we will consider a 2-site Hubbard model with 2 electrons. The Hamiltonian in that case becomes:
+\begin{equation} \label{HubbardH}
+\boxed{H = -t \sum_{\langle i,j \rangle, \sigma} (c_{i\sigma}^\dagger c_{j\sigma} + c_{j\sigma}^\dagger c_{i\sigma}) + U \sum_i n_{i\uparrow} n_{i\downarrow},}
+\end{equation}
+where $U$ is the on-site interaction strength and $n_{i\sigma} = c_{i\sigma}^\dagger c_{i\sigma}$ is the number operator for electrons with spin $\sigma$ at site $i$. For this particular example we will consider a 2-site Hubbard model with 2 electrons. THe Hamiltonian in that case becomes:
+\begin{equation} \label{HubbardH2site}
+\boxed{H = -t \sum_{\sigma} (c_{1\sigma}^\dagger c_{2\sigma} + c_{2\sigma}^\dagger c_{1\sigma}) + U (n_{1\uparrow} n_{1\downarrow} + n_{2\uparrow} n_{2\downarrow}).}
+\end{equation}
+
+\subsection{2-electron Subspace}
+While it is possible to transform the Hamiltonian to k-space as we did for the tight-binding model, it is easier to work in the site basis for this small system. The 2-site Hubbard model with 2 electrons has 6 possible basis states which are given by:
+\begin{align*}
+    \ket{\psi_1} &= \ket{\uparrow \downarrow, 0} = c_{1\uparrow}^\dagger c_{1\downarrow}^\dagger \ket{0}, \\
+    \ket{\psi_2} &= \ket{0, \uparrow \downarrow} = c_{2\uparrow}^\dagger c_{2\downarrow}^\dagger \ket{0}, \\
+    \ket{\psi_3} &= \ket{\uparrow, \downarrow} = c_{1\uparrow}^\dagger c_{2\downarrow}^\dagger \ket{0}, \\
+    \ket{\psi_4} &= \ket{\downarrow, \uparrow} = c_{1\downarrow}^\dagger c_{2\uparrow}^\dagger \ket{0}, \\
+    \ket{\psi_5} &= \ket{\uparrow, \uparrow} = c_{1\uparrow}^\dagger c_{2\uparrow}^\dagger \ket{0}, \\
+    \ket{\psi_6} &= \ket{\downarrow, \downarrow} = c_{1\downarrow}^\dagger c_{2\downarrow}^\dagger \ket{0}.
+\end{align*}
+
+Based on this we can construct the Hamiltonian matrix by calculating the matrix elements $H_{ij} = \langle \psi_i | H | \psi_j \rangle$. After calculating all the matrix elements, we obtain the following Hamiltonian matrix \footnote{As an examplle, we can perform matrix element calculation for diagonal and off-diagonal terms. Let's start with $H_{13} = \langle \psi_1 | H | \psi_3 \rangle$: \begin{equation*} \langle \psi_1 | H | \psi3 \rangle = -t \sum_{\sigma} \langle \uparrow \downarrow, 0 | c_{1\sigma}^\dagger c_{2\sigma} + c_{2\sigma}^\dagger c_{1\sigma} | \uparrow, \downarrow \rangle + U \langle \uparrow \downarrow, 0 | n_{1\uparrow} n_{1\downarrow} + n_{2\uparrow} n_{2\downarrow} | \uparrow, \downarrow \rangle. \end{equation*} The interaction term is zero since neither $\ket{\psi_1}$ nor $\ket{\psi_3}$ have double occupancy on either site. Now, we can calculate the hopping term: \begin{align*} -t \sum_{\sigma} &\langle \uparrow \downarrow, 0 | c_{1\sigma}^\dagger c_{2\sigma} | \uparrow, \downarrow \rangle + -t \sum_{\sigma} \langle \uparrow \downarrow, 0 | c_{2\sigma}^\dagger c_{1\sigma} | \uparrow, \downarrow \rangle. \end{align*} The first term is zero since $c_{2\sigma}$ annihilates the electron on site 2 in $\ket{\psi_3}$ and there is no electron on site 2 in $\ket{\psi_1}$ to create. The second term gives: \begin{align*} -t &\langle \uparrow \downarrow, 0 | c_{2\uparrow}^\dagger c_{1\uparrow} | \uparrow, \downarrow \rangle + -t \langle \uparrow \downarrow, 0 | c_{2\downarrow}^\dagger c_{1\downarrow} | \uparrow, \downarrow \rangle. \end{align*} The first part is zero since $c_{1\uparrow}$ annihilates the up electron on site 1 in $\ket{\psi_3}$ and there is no up electron on site 2 in $\ket{\psi_1}$ to create. The second part gives: \begin{align*} -t &\langle \uparrow \downarrow, 0 | c_{2\downarrow}^\dagger c_{1\downarrow} | \uparrow, \downarrow \rangle = -t \langle \uparrow \downarrow, 0 | c_{2\downarrow}^\dagger | \uparrow, 0 \rangle = -t. \end{align*} Thus, we have $H_{13} = -t$. Similar calculations can be performed for the other non-zero matrix elements. For a diagonal term $H_{11}$ only the interaction term contributes since the hopping term will annihilate the state. Thus, we have: \begin{equation*} H_{11} = U \langle \uparrow \downarrow, 0 | n_{1\uparrow} n_{1\downarrow} | \uparrow \downarrow, 0 \rangle = U. \end{equation*} In the other diagonal terms the interaction terms give zero since there is no double occupany in those states. The matrix elements that give $t$ are due to anticommutation relations of fermionic operators.
+}:
+\begin{equation*}
+H = \begin{pmatrix}
+U & 0 & -t & t & 0 & 0 \\
+0 & U & -t & t & 0 & 0 \\
+-t & -t & 0 & 0 & 0 & 0 \\
+t & t & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 \\
+\end{pmatrix}.
+\end{equation*}
+
+A helpful way to simplify the diagonalization of this Hamiltonian is to change the basis to single electron states (in 1 of the 2 sites) and double electron states (in both sites). This new basis is given by:
+\begin{align*}
+    \ket{S_-} &= \frac{1}{\sqrt{2}} (\ket{\psi_3} - \ket{\psi_4}) = \frac{1}{\sqrt{2}} (\ket{\uparrow, \downarrow} - \ket{\downarrow, \uparrow}), \\
+    \ket{D_-} & = \frac{1}{\sqrt{2}} (\ket{\psi_1} - \ket{\psi_2}) = \frac{1}{\sqrt{2}} (\ket{\uparrow \downarrow, 0} - \ket{0, \uparrow \downarrow}), \\
+        \ket{D_+} & = \frac{1}{\sqrt{2}} (\ket{\psi_1} + \ket{\psi_2}) = \frac{1}{\sqrt{2}} (\ket{\uparrow \downarrow, 0} + \ket{0, \uparrow \downarrow}), \\
+        \ket{S_+} &= \frac{1}{\sqrt{2}} (\ket{\psi_3} + \ket{\psi_4}) = \frac{1}{\sqrt{2}} (\ket{\uparrow, \downarrow} + \ket{\downarrow, \uparrow}), \\
+    \ket{\psi_5} & = \ket{\psi_5} = \ket{\uparrow, \uparrow}, \\
+    \ket{\psi_6} & = \ket{\psi_6} = \ket{\downarrow, \downarrow}.
+\end{align*}
+We can write a unitary matrix $W$ that transforms from the original basis state (in order $\ket{\psi_1}, \ket{\psi_2}, \dots, \ket{\psi_6}$) to the new basis states (in order $\ket{S_+}, \ket{S_-}, \ket{D_+}, \ket{D_-}, \ket{\psi_5}, \ket{\psi_6}$):
+\begin{equation*}
+W = \begin{pmatrix}
+    0 & 0 & \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} & 0 & 0 \\
+    0 & 0 & -\frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} & 0 & 0 \\
+    \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} & 0 & 0 & 0 & 0 \\
+    -\frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} & 0 & 0 & 0 & 0 \\
+    0 & 0 & 0 & 0 & 1 & 0 \\
+    0 & 0 & 0 & 0 & 0 & 1 \\
+\end{pmatrix}.
+\end{equation*}
+Using this we transform the Hamiltonian matrix $H$ to the new basis using the relation $H' = W^\dagger H W$, where $H'$ is the Hamiltonian in the new basis. After performing this transformation, we obtain the following Hamiltonian matrix in the new basis:
+\begin{equation*}
+H' = \begin{pmatrix}
+0 & 0 & 0 & 0 & 0 & 0 \\
+0 & 0 & -2t & 0 & 0 & 0 \\
+0 & -2t & U & 0 & 0 & 0 \\
+0 & 0 & 0 & U & 0 & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 \\
+\end{pmatrix}.
+\end{equation*}
+
+We can see that the new Hamiltonian is block diagonal with three blocks. The first block is a $1 \times 1$ matrix with eigenvalue 0, corresponding to the $\ket{S_+}$ state. The second block is a $2 \times 2$ matrix given by:
+\begin{equation*}
+\begin{pmatrix}
+0 & -2t \\
+-2t & U \\
+\end{pmatrix},
+\end{equation*}
+which corresponds to the $\ket{S_-}$ and $\ket{D_+}$ states.
+The third block is a $1 \times 1$ matrix with eigenvalue $U$, corresponding to the $\ket{D_-}$ state. The last two states $\ket{\psi_5}$ and $\ket{\psi_6}$ also have eigenvalue 0. Now, to calculate the eigenvalues of the $2 \times 2$ block, we solve the characteristic equation given by:
+\begin{equation*}
+\text{det} \begin{pmatrix}
+-\lambda & -2t \\
+-2t & U - \lambda \\
+\end{pmatrix} = 0.
+\end{equation*}
+Expanding the determinant, we get:
+\begin{equation*}
+\lambda^2 - U \lambda + 4t^2 = 0.
+\end{equation*}
+Solving this quadratic equation using the quadratic formula, we find the eigenvalues:
+\begin{equation*}
+    \boxed{
+\lambda_{\pm} = \frac{U \pm \sqrt{U^2 - 16t^2}}{2}.}
+\end{equation*}
+In this case, our ground state energy is given by $E_1 = \lambda_-$, and the excited state energy is given by $\lambda_+$. Now, given this particular block corresponds to the $\ket{S_-}$ and $\ket{D_+}$ states, our ground state (and for $\lambda_+$ the excited state) will be a linear combination of these two states. Let the eigenstate be given by:
+\begin{equation*}
+\ket{E_1} = \alpha \ket{S_-} \pm \beta \ket{D_+},
+\end{equation*}
+Where we can easily calculate the coefficients $\alpha$ and $\beta$ by subsituting this eigenstate into our eigenvalue problem and we get the ratio:
+\begin{equation*}
+\frac{\beta}{\alpha} = -\frac{\lambda}{2t}.
+\end{equation*}
+This gives us 
+\begin{equation*}
+   \boxed{ \alpha = \frac{2}{\sqrt{\lambda^2 + 4t^2}}, \quad \beta = -\frac{\lambda}{\sqrt{\lambda^2 + 4t^2}}.}
+\end{equation*}
+The result of this diagonalization is shown in the Table 1.1 below:
+\begin{table}[h] \label{table:2S2Etable}
+\centering
+\begin{tabular}{|c|c|c|c|}
+\toprule
+$\lvert E_n\rangle$ & Eigenstate (in $H'$ basis) & Eigenstate (in original $H$ basis) & Energy \\
+\midrule
+$\lvert E_1\rangle$ & $\alpha\,|S^-\rangle + \beta\,|D^+\rangle$
+& $\displaystyle \frac{\alpha}{\sqrt2}\big(|\psi_3\rangle-|\psi_4\rangle\big)
+   + \frac{\beta}{\sqrt2}\big(|\psi_1\rangle+|\psi_2\rangle\big)$
+& $\displaystyle \frac{U-\sqrt{U^2-16t^2}}{2}$ \\[8pt]
+
+$\lvert E_2\rangle$ & $|S^+\rangle$
+& $\displaystyle \frac{1}{\sqrt2}\big(|\psi_3\rangle+|\psi_4\rangle\big)$
+& $0$ \\[8pt]
+
+$\lvert E_3\rangle$ & $|\psi_5\rangle$
+& $|\uparrow,\uparrow\rangle$
+& $0$ \\[4pt]
+
+$\lvert E_4\rangle$ & $|\psi_6\rangle$
+& $|\downarrow,\downarrow\rangle$
+& $0$ \\[4pt]
+
+$\lvert E_5\rangle$ & $|D^-\rangle$
+& $\displaystyle \frac{1}{\sqrt2}\big(|\psi_1\rangle-|\psi_2\rangle\big)$
+& $U$ \\[8pt]
+
+$\lvert E_6\rangle$ & $\alpha\,|S^-\rangle - \beta\,|D^+\rangle$
+& $\displaystyle \frac{\alpha}{\sqrt2}\big(|\psi_3\rangle-|\psi_4\rangle\big)
+   - \frac{\beta}{\sqrt2}\big(|\psi_1\rangle+|\psi_2\rangle\big)$
+& $\displaystyle \frac{U+\sqrt{U^2-16t^2}}{2}$ \\
+\bottomrule
+\end{tabular}
+\caption{Eigenstates and Eigenvalues of the 2-Site Hubbard Model with 2 Electrons.}
+\end{table}
+\subsection{1-electron Subspace}
+Similar to the 2-electron subspace, we can construct the basis states for the 1-electron subspace. The 2-site Hubbard model with 1 electron has 4 possible basis states which are given by:
+\begin{align*}
+    \ket{\phi_1} &= \ket{\uparrow, 0} = c_{1\uparrow}^\dagger \ket{0}, \\
+    \ket{\phi_2} &= \ket{0, \uparrow} = c_{2\uparrow}^\dagger \ket{0}, \\
+    \ket{\phi_3} &= \ket{\downarrow, 0} = c_{1\downarrow}^\dagger \ket{0}, \\
+    \ket{\phi_4} &= \ket{0, \downarrow} = c_{2\downarrow}^\dagger \ket{0}.
+\end{align*}
+Using these basis states we can construct the Hamiltonian matrix:
+\begin{equation*}
+H = \begin{pmatrix}
+0 & -t & 0 & 0 \\
+-t & 0 & 0 & 0 \\
+0 & 0 & 0 & -t \\
+0 & 0 & -t & 0 \\
+\end{pmatrix}.
+\end{equation*}
+We can similarly perform a change of basis to the following single electron states:
+\begin{align*}
+    \ket{\phi_+^{(\uparrow)}} &= \frac{1}{\sqrt{2}} (\ket{\phi_1} + \ket{\phi_2}) = \frac{1}{\sqrt{2}} (\ket{\uparrow, 0} + \ket{0, \uparrow}), \\
+    \ket{\phi_-^{(\uparrow)}} &= \frac{1}{\sqrt{2}} (\ket{\phi_1} - \ket{\phi_2}) = \frac{1}{\sqrt{2}} (\ket{\uparrow, 0} - \ket{0, \uparrow}), \\
+    \ket{\phi_+^{(\downarrow)}} &= \frac{1}{\sqrt{2}} (\ket{\phi_3} + \ket{\phi_4}) = \frac{1}{\sqrt{2}} (\ket{\downarrow, 0} + \ket{0, \downarrow}), \\
+    \ket{\phi_-^{(\downarrow)}} &= \frac{1}{\sqrt{2}} (\ket{\phi_3} - \ket{\phi_4}) = \frac{1}{\sqrt{2}} (\ket{\downarrow, 0} - \ket{0, \downarrow}).
+\end{align*}
+to obtain the Hamiltonian in the new basis \footnote{We use $W = \frac{1}{\sqrt{2}} \begin{pmatrix} 1 & 1 & 0 & 0 \\ -1 & 1 & 0 & 0 \\ 0 & 0 & 1 & 1 \\ 0 & 0 & -1 & 1 \end{pmatrix}$ to perform the basis transformation.}:
+\begin{equation*}
+H' = \begin{pmatrix}
+    t & 0 & 0 & 0 \\
+    0 & -t & 0 & 0 \\
+    0 & 0 & t & 0 \\
+    0 & 0 & 0 & -t \\
+\end{pmatrix}.
+\end{equation*}
+So the eigenvalues are simply $E = \pm t$ each with a degeneracy of 2. The corresponding eigenstates are shown in Table 1.2 below:
+\begin{table}[h] \label{table:2S1Etable}
+\centering
+\begin{tabular}{|c|c|c|c|}
+\hline
+ $\ket{E_n}$ & Eigenstate $(H')$ & Eigenstate $(H)$ & Energy \\
+\hline
+ $\ket{E_1}$ & $|\phi_+^{(\uparrow)} \rangle$ & $\frac{1}{\sqrt{2}} (\ket{\phi_1} + \ket{\phi_2})$ &$ t$   \\
+ $\ket{E_2}$ & $|\phi_-^{(\uparrow)} \rangle$ & $\frac{1}{\sqrt{2}} (\ket{\phi_1} - \ket{\phi_2})$ & $-t$  \\
+ $\ket{E_3}$ & $|\phi_+^{(\downarrow)} \rangle$ & $\frac{1}{\sqrt{2}} (\ket{\phi_3} + \ket{\phi_4})$ & $t$ \\
+$\ket{E_4}$ & $|\phi_-^{(\downarrow)} \rangle$ & $\frac{1}{\sqrt{2}} (\ket{\phi_3} - \ket{\phi_4})$ & $-t$ \\
+\hline
+\end{tabular}
+\caption{Eigenstates and Eigenvalues of the 2-Site Hubbard Model with 1 Electron}
+\end{table}
+
+\subsection{3-Electron Subspace}
+The 2-site Hubbard model with 3 electrons has 4 possible basis states which are given by:
+\begin{align*}
+    \ket{\chi_1} &= \ket{\uparrow \downarrow, \uparrow} = c_{1\uparrow}^\dagger c_{1\downarrow}^\dagger c_{2\uparrow}^\dagger \ket{0}, \\
+    \ket{\chi_2} &= \ket{\uparrow, \uparrow \downarrow} = c_{1\uparrow}^\dagger c_{2\uparrow}^\dagger c_{2\downarrow}^\dagger \ket{0}, \\
+    \ket{\chi_3} &= \ket{\uparrow \downarrow, \downarrow} = c_{1\uparrow}^\dagger c_{1\downarrow}^\dagger c_{2\downarrow}^\dagger \ket{0}, \\
+    \ket{\chi_4} &= \ket{\downarrow, \uparrow \downarrow} = c_{1\downarrow}^\dagger c_{2\uparrow}^\dagger c_{2\downarrow}^\dagger \ket{0}.
+\end{align*}
+Now, we can similarly construct the Hamiltonian matrix:
+\begin{equation*}
+H = \begin{pmatrix}
+U & t & 0 & 0 \\
+t & U & 0 & 0 \\
+0 & 0 & U & t \\
+0 & 0 & t & U \\
+\end{pmatrix}.
+\end{equation*}
+
+
+we can perform the change of basis to the following 3-electron states:
+\begin{align*}
+    \ket{\chi_+^{(\uparrow)}} &= \frac{1}{\sqrt{2}} (\ket{\chi_1} + \ket{\chi_2}) = \frac{1}{\sqrt{2}} (\ket{\uparrow \downarrow, \uparrow} + \ket{\uparrow, \uparrow \downarrow}), \\
+    \ket{\chi_-^{(\uparrow)}} &= \frac{1}{\sqrt{2}} (\ket{\chi_1} - \ket{\chi_2}) = \frac{1}{\sqrt{2}} (\ket{\uparrow \downarrow, \uparrow} - \ket{\uparrow, \uparrow \downarrow}), \\
+    \ket{\chi_+^{(\downarrow)}} &= \frac{1}{\sqrt{2}} (\ket{\chi_3} + \ket{\chi_4}) = \frac{1}{\sqrt{2}} (\ket{\uparrow \downarrow, \downarrow} + \ket{\downarrow, \uparrow \downarrow}), \\
+    \ket{\chi_-^{(\downarrow)}} &= \frac{1}{\sqrt{2}} (\ket{\chi_3} - \ket{\chi_4}) = \frac{1}{\sqrt{2}} (\ket{\uparrow \downarrow, \downarrow} - \ket{\downarrow, \uparrow \downarrow}).
+\end{align*}
+Now, we can write the Hamiltonian in the new basis \footnote{We use $W = \frac{1}{\sqrt{2}} \begin{pmatrix} 1 & 1 & 0 & 0 \\ -1 &-1 & 0 & 0 \\ 0 & 0 & 1 & 1 \\ 0 & 0 & -1 & 1 \end{pmatrix}$ to perform the basis transformation.}:
+\begin{equation*}
+H' = \begin{pmatrix}
+    U - t & 0 & 0 & 0 \\
+    0 & U + t & 0 & 0 \\
+    0 & 0 & U - t & 0 \\
+    0 & 0 & 0 & U + t \\
+\end{pmatrix}.
+\end{equation*}
+So the eigenvalues are simply $E = U \pm t$ each with a degeneracy of 2. The corresponding eigenstates are shown in Table 1.3 below:
+\begin{table}[h] \label{table:2S3Etable}
+\centering
+\begin{tabular}{|c|c|c|c|}
+\hline
+ $\ket{E_n}$ & Eigenstate $(H')$ & Eigenstate $(H)$ & Energy \\
+\hline
+ $\ket{E_1}$ & $|\chi_+^{(\uparrow)}\rangle$ & $\frac{1}{\sqrt{2}} (\ket{\chi_1} + \ket{\chi_2})$ &$ U - t$   \\
+ $\ket{E_2}$ & $|\chi_-^{(\uparrow)}\rangle$ & $\frac{1}{\sqrt{2}} (\ket{\chi_1} - \ket{\chi_2})$ & $U + t$  \\
+ $\ket{E_3}$ & $|\chi_+^{(\downarrow)}\rangle$ & $\frac{1}{\sqrt{2}} (\ket{\chi_3} + \ket{\chi_4})$ & $U - t$ \\
+$\ket{E_4}$ & $|\chi_-^{(\downarrow)}\rangle$ & $\frac{1}{\sqrt{2}} (\ket{\chi_3} - \ket{\chi_4})$ & $U + t$ \\
+\hline
+\end{tabular}
+\caption{Eigenstates and Eigenvalues of the 2-Site Hubbard Model with 3 Electrons}
+\end{table}
+
+\subsection{Greens Function Calculation}
+Recall that the definition of the Greens function in the Lehmann reprsentation is given by:
+\begin{equation*}
+    \boxed{
+    G_{ij,\sigma}(\omega) = \sum_m \frac{\langle \Psi_0^N | c_{i\sigma} | \Psi_m^{N+1} \rangle \langle \Psi_m^{N+1} | c_{j\sigma}^\dagger | \Psi_0^N \rangle}{\omega - (E_m^{N+1} - E_0^N) + i \eta} + \sum_n \frac{\langle \Psi_0^N | c_{j\sigma}^\dagger | \Psi_n^{N-1} \rangle \langle \Psi_n^{N-1} | c_{i\sigma} | \Psi_0^N \rangle}{\omega + (E_n^{N-1} - E_0^N) + i \eta},}
+\end{equation*}
+where $\Psi_0^N$ is the ground state with $N$ electrons, $\Psi_m^{N+1}$ are the eigenstates with $N+1$ electrons, $\Psi_n^{N-1}$ are the eigenstates with $N-1$ electrons, and $E_0^N$, $E_m^{N+1}$, and $E_n^{N-1}$ are the corresponding energies. For our 2-site Hubbard model with 2 electrons, we can rewrite this as:
+Now, give we have already computed our $N - 1 (\ket{\phi})$ and $N + 1 (\ket{\chi})$ eigenstates and eigenvalues, we can rewrite the Greens function as:
+\begin{equation}
+G_{ij,\sigma}(\omega) =
+\sum_{n=\pm 1}
+\left[
+\frac{
+\langle E_{1} | c_{j\sigma}^{\dagger} | \phi_{n}^{(\bar{\sigma})} \rangle
+\langle \phi_{n}^{(\bar{\sigma})} | c_{i\sigma} | E_{1} \rangle
+}{
+\omega - \bigl(E_{n}^{(1)} - E_{1}\bigr) + i\eta
+}
++
+\frac{
+\langle E_{1} | c_{j\sigma} | \chi_{n}^{(\bar{\sigma})} \rangle
+\langle \chi_{n}^{(\bar{\sigma})} | c_{i\sigma}^{\dagger} | E_{1} \rangle
+}{
+\omega + \bigl(E_{n}^{(3)} - E_{1}\bigr) + i\eta
+}
+\right].
+\end{equation}
+Where $\bar{\sigma}$ is the opposite spin of $\sigma$ \footnote{If the spins of both the operator and state are the same then they just evaluate to zero.}. Now, given our Hamiltonian is symmetric we can just compute the $G_{11,\sigma}(\omega)$ and $G_{12,\sigma}(\omega)$ components of the Greens function matrix which would give us $G_{22,\sigma}(\omega)$ and $G_{21,\sigma}(\omega)$ respectively. Let us start by calculating $G_{11,\sigma}(\omega)$. We first need to calculate the matrix elements in this Greens Function.
+\begin{itemize}
+    \item Calculating $\langle E_{1} | c_{1\sigma}^{\dagger} | \phi_{n}^{(\bar{\sigma})} \rangle$:
+    \begin{align*}
+        \langle E_{1} | c_{1\sigma}^{\dagger} | \phi_{n}^{(\bar{\sigma})} \rangle &= \langle E_{1} | c_{1\sigma}^{\dagger} | \frac{1}{\sqrt{2}} (|\phi_1\rangle + n |\phi_2\rangle ) \\
+        & = \frac{1}{\sqrt{2}} (\langle E_{1} | (c_{1\sigma}^{\dagger} c_{1\bar{\sigma}}^{\dagger} |0\rangle + n c_{1\sigma}^{\dagger} c_{2\bar{\sigma}}^{\dagger} |0\rangle) \\
+        & = \frac{1}{\sqrt{2}} \langle E_{1} | ( |\uparrow \downarrow, 0 \rangle + n |\uparrow , \downarrow \rangle ) \\
+        & = \frac{1}{\sqrt{2}} (\langle E_{1} | \psi_1 \rangle + n \langle E_{1} | \psi_3 \rangle ) \\
+        & = \frac{1}{2} ( \beta + n \alpha ) \\
+    \end{align*}
+    \item Calculating $\langle \phi_{n}^{(\bar{\sigma})} | c_{1\sigma} | E_{1} \rangle$:
+    \begin{align*}
+        \langle \phi_{n}^{(\bar{\sigma})} | c_{1\sigma} | E_{1} \rangle & = (\langle E_{1} | c_{1\sigma}^{\dagger} | \phi_{n}^{(\bar{\sigma})} \rangle)^* \\
+        & = \frac{1}{2} ( \beta + n \alpha ) \\
+    \end{align*}
+    \item Calculating $\langle E_{1} | c_{1\sigma}^{\dagger} | \chi_{n}^{(\bar{\sigma})} \rangle$:
+\begin{align*}
+\langle E_{1} | c_{1\sigma} | \chi_{n}^{(\sigma)} \rangle
+&= \left\langle E_{1} \left| c_{1\sigma} \frac{1}{\sqrt{2}} \left(|\chi_{1}\rangle + n |\chi_{2}\rangle \right) \right. \right\rangle \\[2pt]
+&= \frac{1}{\sqrt{2}} \left( \langle E_{1} | c_{1\sigma} |\chi_{1}\rangle
+   + n \langle E_{1} | c_{1\sigma} |\chi_{2}\rangle \right) \\[2pt]
+&= \frac{1}{\sqrt{2}} \left( \langle E_{1} | c_{1\sigma} \, c_{1\sigma}^{\dagger} c_{1\bar{\sigma}}^{\dagger} c_{2\sigma}^{\dagger} |0\rangle
+   + n \langle E_{1} | c_{1\sigma} \, c_{2\sigma}^{\dagger} c_{2\bar{\sigma}}^{\dagger} c_{1\sigma}^{\dagger} |0\rangle \right) \\[2pt]
+&= \frac{1}{\sqrt{2}} \left( \langle E_{1} | c_{1\bar{\sigma}}^{\dagger} c_{2\sigma}^{\dagger} |0\rangle
+   + n \langle E_{1} | c_{2\sigma}^{\dagger} c_{2\bar{\sigma}}^{\dagger} |0\rangle \right) \\[2pt]
+&= \frac{1}{\sqrt{2}} \left( \langle E_{1} | \psi_{4} \rangle
+   + n \langle E_{1} | \psi_{2} \rangle \right) \\[2pt]
+&= \frac{1}{\sqrt{2}} \left( -\frac{\alpha}{\sqrt{2}} + n \frac{\beta}{\sqrt{2}} \right) \\[2pt]
+&= \frac{1}{2} (\,n\beta - \alpha\,).
+\end{align*}
+    \item Calculating $\langle \chi_{n}^{(\bar{\sigma})} | c_{1\sigma}^{\dagger} | E_{1} \rangle$:
+    \begin{align*}
+        \langle \chi_{n}^{(\bar{\sigma})} | c_{1\sigma}^{\dagger} | E_{1} \rangle & = (\langle E_{1} | c_{1\sigma} | \chi_{n}^{(\bar{\sigma})} \rangle)^* \\
+        & = \frac{1}{2} (\,n\beta - \alpha\,).\\
+    \end{align*}
+\end{itemize}
+Now, substituting these matrix elements into our expression for $G_{11,\sigma}(\omega)$ we get:
+\begin{align*}
+G_{11,\sigma}(\omega) =
+\sum_{n=\pm 1}
+\left[
+\frac{\frac{1}{2} ( \beta + n \alpha ) \cdot \frac{1}{2} ( \beta + n \alpha )}{\omega - \bigl(E_{n}^{(1)} - E_{1}\bigr) + i\eta}
++
+\frac{\frac{1}{2} ( \beta + n \alpha ) \cdot \frac{1}{2} ( n \alpha - \beta )}{\omega + \bigl(E_{n}^{(3)} - E_{1}\bigr) + i\eta}
+\right].
+\end{align*}
+Simplifying this expression we get:
+\begin{equation*}
+    \boxed{
+G_{11,\sigma}(\omega) =
+\frac{1}{4} \sum_{n=\pm 1} \left[ \frac{( n \alpha+\beta )^2}{\omega - \left( E_n^{(1)} - E_1 \right) + i \eta} + \frac{(n \alpha - \beta)^2}{\omega + \left( E_n^{(3)} - E_1 \right) + i \eta} \right].
+}
+\end{equation*}
+Now, we want to calculate $G_{12,\sigma}(\omega)$. We first need to calculate the matrix elements in this Greens Function. There are a total of four matrix elements to calculate:
+\begin{itemize}
+    \item Calculating $\langle E_{1} | c_{2\sigma}^{\dagger} | \phi_{n}^{(\bar{\sigma})} \rangle$:
+    \begin{align*}
+        \langle E_{1} | c_{2\sigma}^{\dagger} | \phi_{n}^{(\bar{\sigma})} \rangle
+        &= \langle E_{1} | c_{2\sigma}^{\dagger} \frac{1}{\sqrt{2}} (|\phi_1\rangle + n|\phi_2\rangle) \\
+        &= \frac{1}{\sqrt{2}} \left( \langle E_{1} | c_{2\sigma}^{\dagger} |\phi_1\rangle + n \langle E_{1} | c_{2\sigma}^{\dagger} |\phi_2\rangle \right) \\
+        &= \frac{1}{\sqrt{2}} \left( \langle E_{1} | \psi_4 \rangle + n \langle E_{1} | \psi_2 \rangle \right) \\
+        &= \frac{1}{\sqrt{2}} \left( -\frac{\alpha}{\sqrt{2}} + n\frac{\beta}{\sqrt{2}} \right) \\
+        &= \frac{1}{2} (n\beta - \alpha).
+    \end{align*}
+
+    \item Calculating $\langle \phi_{n}^{(\bar{\sigma})} | c_{1\sigma} | E_{1} \rangle$:
+    \begin{align*}
+        \langle \phi_{n}^{(\bar{\sigma})} | c_{1\sigma} | E_{1} \rangle
+        &= \left( \langle E_{1} | c_{1\sigma}^{\dagger} | \phi_{n}^{(\bar{\sigma})} \rangle \right)^{*} \\
+        &= \left(\frac{1}{2} (\beta + n\alpha) \right)^{*} \\
+        &= \frac{1}{2} (\beta + n\alpha).
+    \end{align*}
+
+    \item Calculating $\langle E_{1} | c_{2\sigma} | \chi_{n}^{(\sigma)} \rangle$:
+    \begin{align*}
+        \langle E_{1} | c_{2\sigma} | \chi_{n}^{(\sigma)} \rangle
+        &= \langle E_{1} | c_{2\sigma} \frac{1}{\sqrt{2}}(|\chi_1\rangle + n|\chi_2\rangle) \\
+        &= \frac{1}{\sqrt{2}} \left( \langle E_{1} | c_{2\sigma} |\chi_1\rangle + n\langle E_{1} | c_{2\sigma} |\chi_2\rangle \right) \\
+        &= \frac{1}{\sqrt{2}} \left( \langle E_{1} | \psi_1 \rangle + n\langle E_{1} | \psi_3 \rangle \right) \\
+        &= \frac{1}{\sqrt{2}} \left( \frac{\beta}{\sqrt{2}} + n\frac{\alpha}{\sqrt{2}} \right) \\
+        &= \frac{1}{2} (\beta + n\alpha).
+    \end{align*}
+
+    \item Calculating $\langle \chi_{n}^{(\sigma)} | c_{1\sigma}^{\dagger} | E_{1} \rangle$:
+    \begin{align*}
+        \langle \chi_{n}^{(\sigma)} | c_{1\sigma}^{\dagger} | E_{1} \rangle
+        &= \left( \langle E_{1} | c_{1\sigma} | \chi_{n}^{(\sigma)} \rangle \right)^{*} \\
+        &= \left( \frac{1}{2} (\,n\beta - \alpha\,) \right)^{*} \\
+        &= \frac{1}{2} (\,n\beta - \alpha\,).
+    \end{align*}
+Now, we can substitute these matrix elements into our expression for $G_{12,\sigma}(\omega)$:
+\begin{align*}
+G_{12,\sigma}(\omega) =
+\sum_{n=\pm 1}
+\left[
+\frac{\frac{1}{2} ( n \beta - \alpha ) \cdot \frac{1}{2} ( \beta + n \alpha )}{\omega - \bigl(E_{n}^{(1)} - E_{1}\bigr) + i\eta}
++
+\frac{\frac{1}{2} ( \beta + n \alpha ) \cdot \frac{1}{2} ( n \beta - \alpha )}{\omega + \bigl(E_{n}^{(3)} - E_{1}\bigr) + i\eta}
+\right].
+\end{align*}
+Simplifying this expression we get:
+\begin{equation*}
+\boxed{G_{12,\sigma}(\omega) =
+\frac{1}{4} \sum_{n=\pm 1} \left[ \frac{( n \beta - \alpha )( \beta + n \alpha )}{\omega - \left( E_n^{(1)} - E_1 \right) + i \eta} + \frac{( \beta + n \alpha )( n \beta - \alpha )}{\omega + \left( E_n^{(3)} - E_1 \right) + i \eta} \right].
+}
+\end{equation*}
+\end{itemize}
+
+Now, we can represent the full Greens function matrix as:
+\begin{equation*}
+G_{\sigma}(\omega) = \begin{pmatrix}
+G_{11,\sigma}(\omega) & G_{12,\sigma}(\omega) \\
+G_{12,\sigma}(\omega) & G_{11,\sigma}(\omega) \\
+\end{pmatrix}.
+\end{equation*}
+\subsection{Spectral Function Calculation}
+Similar to the tight-binding model, we can also calculate the spectral function which is given by:
+\begin{equation*}
+A_{ij,\sigma}(\omega) = -\frac{1}{\pi} \text{Im} \, G_{ij,\sigma}(\omega).
+\end{equation*}
+Let us calculate $A_{11}(\omega)$ and $A_{12}(\omega)$ using the relation in $\eqref{Sokhotski}$ to get:
+\begin{align*}
+A_{11,\sigma}(\omega) &  = \frac{1}{4} \sum_{n=\pm 1} \left[ ( n \alpha+\beta )^2 \delta \left( \omega - \left( E_n^{(1)} - E_1 \right) \right) + (n \alpha - \beta)^2 \delta \left( \omega + \left( E_n^{(3)} - E_1 \right) \right) \right], \\
+A_{12,\sigma}(\omega) & = \frac{1}{4} \sum_{n=\pm 1} \left[ ( n \beta - \alpha )( \beta + n \alpha ) \delta \left( \omega - \left( E_n^{(1)} - E_1 \right) \right) + ( \beta + n \alpha )( n \beta - \alpha )\delta\left(\omega +\left(E_n^{(3)}-E_1\right)\right)\right].
+\end{align*}
+So our final spectral function matrix is given by:
+\begin{equation*}
+A_{\sigma}(\omega) = \begin{pmatrix}
+A_{11,\sigma}(\omega) & A_{12,\sigma}(\omega) \\
+A_{12,\sigma}(\omega) & A_{11,\sigma}(\omega) \\
+\end{pmatrix}.
+\end{equation*}
+Now, figure \ref{spectralfunction} shows multiple plots of the spectral function $A_{11,\sigma}(\omega)$ and $A_{22,\sigma}{\omega}$ for different values of different values of $U$ and $t$ fixed at 1 given the ratio $U/t$ determines the significane of one term over the other in the Hubbard Hamiltonian. In the case of $U/t = 4$ there is only one peak around $\omega = 3$ for $A_{11,\sigma}(\omega)$ and no peak for $A_{22,\sigma}(\omega)$ which shows that for a low value of $U$ the electrons can't hop to the other site easily. Now, start with $U = 7$ we see that now there are three peaks for $A_{11,\sigma}(\omega)$ and two peaks for $A_{22,\sigma}(\omega)$ showing that as we increase the value of $U$ the electrons start to hop to the other site more frequently. The reason the peaks for $A_11,\sigma(\omega)$ and $A_{22,\sigma}(\omega)$ overlap in the lower energy region as that is where electrons are not confined to a site and can hop freely while in the higher energy region the electrons are more localized. Finally for $U = 12$ there are two peaks for $A_{11,\sigma}(\omega)$ and one peak for $A_{22,\sigma}(\omega)$ showing that at high values of $U$ the electrons are more localized to a site and hopping is suppressed.
+\begin{figure*}[h]
+    \centering
+  \subfloat[$ U = 4$]{
+        \includegraphics[width=8cm]{missing-assets/hubbard_2site_spectral4.pdf}
+    }
+\subfloat[$U = 7$]{
+        \includegraphics[width=8cm]{missing-assets/hubbard_2site_spectral7.pdf}
+    }\hspace{0mm}
+   \subfloat[$U = 12$]{
+        \includegraphics[width=8cm]{missing-assets/hubbard_2site_spectral12.pdf}
+    }
+    \caption{Spectral Function $A_{11,\sigma}(\omega)$ and $A_{22,\sigma}(\omega)$ for the 2-Site Hubbard Model with 2 Electrons for different values of $U$ with $t = 1$.}
+    \label{spectralfunction}
+\end{figure*}
+\pagebreak
+\section*{Summary and Outlook}
+
+In this chapter we have analytically solved two important models: the tight-binding model and the Hubbard model in some simple variation for each model. Then we calculated the Green function and the spectral function for both models alongside plotting the spectral function for different parameter values. The plot of the spectral function is going to be crucial in comparing the results to the numerical results obtained using variational quantum algorithms in the coming chapters. In the next chapter we will discuss the numerical methods used to obtain the Green function and spectral function using variational quantum algorithms.
+\end{document}

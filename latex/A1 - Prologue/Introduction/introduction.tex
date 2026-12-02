@@ -1,0 +1,210 @@
+\documentclass[../../thesis.tex]{subfiles}   
+\begin{document}
+\chapter*{Introduction}
+         \addcontentsline{toc}{chapter}{Introduction}
+	\chaptermark{Introduction}
+	\markboth{Introduction}{Introduction}
+ 
+
+
+\section*{The Setup: Cats, Bits, and Qubits}
+
+The twentieth century introduced us to two of the most profound developments: quantum mechanics and modern computers. Quantum mechanics began in the early 1900s with the work of Planck, Einstein, Bohr, and many other pioneers. In its early stages, quantum mechanics sparked significant debate and controversy, with many scientists at the time offering different interpretations of the theory and some, like Einstein, even rejecting it altogether. However, why did this field even emerge in the first place? Well, it was simply the need to explain phenomena observed in experiments that could not be explained by classical physics. More exactly, the first instance of such a theory occurred with Max Planck's work on blackbody radiation \cite{planck1901distribution}, where a quantized energy was introduced to explain the observed spectrum that didn't fit previous theories. 
+
+It has been more than a century since Planck's work, and quantum mechanics, while still a perplexing theory, is widely accepted and experimentally verified. Through the works of many early theorists such as Dirac, Schrödinger, Heisenberg, etc., we have a solid mathematical framework to work with. Computing technology also saw significant development in the twentieth century. While the idea of computing machines can be traced back to the 19th century with Charles Babbage's work on the Analytical Engine \cite{babbage}, the 20th century took a leap forward in computing technology. While quantum mechanics saw rapid development driven by young scientists trying to understand the world around them, computing technology was instead strongly motivated by the needs of the military during the Second World War. Major advances were still made by young, motivated scientists, and this work continued after the war as well. Computers at this time transitioned from mechanical to electronic, and the development of the transistor marked a breakthrough in computing technology. Additionally, quantum mechanics was key to the development of electronic devices and transistors, bringing these two fields together. So, if quantum theory is essential in the making of modern computers, then why do we call it 'classical' computing? And if so, what exactly is quantum computing? To answer these questions, we first need to understand the basics of quantum mechanics and how our everyday classical computers work.
+
+\newpage
+While quantum mechanics cannot be summarized in a few sentences, the Schrödinger equation, 
+
+\begin{equation}
+    i\hbar \frac{\partial}{\partial t} \ket{\psi(t)} = \hat{H} \ket{\psi(t)}
+\end{equation}
+is considered a foundational equation in quantum mechanics. It is vastly different from the classical world, but pertains to some fundamental principles. Firstly, we work in the abstract mathematical space called Hilbert space, where the state of a quantum system is represented by a vector, or ket, $\ket{\psi}$. The Schrödinger equation describes how this state evolves over time under the influence of the Hamiltonian operator $\hat{H}$. We use the term ``operator" because, essentially, it is a mathematical object that "operates" on, or more commonly ``acts" on, the state vector to produce another state vector. The Hamiltonian contains all the information about the system, such as the kinetic energy, potential energy, and interactions, and, in that sense, it is the system's total energy. The goal, a lot of the time in this subject, is to solve this equation for certain Hamiltonians to find the system's state at a given time. 
+
+
+
+Another important concept in quantum mechanics is superposition. Keeping in line with Schrödinger, this time we can look at the famous Schrödinger's cat thought experiment \cite{schrocat}. In this experiment, a cat is inhumanely placed in a box with a radioactive source, a Geiger counter, and a flask of poison. If the Geiger counter detects radiation, the flask is shattered, and the poison kills the cat. If not, then the cat remains alive. The catch, however, is that we cannot know the cat's state until we open the box and observe it. While this is often phrased as the cat being ``alive and dead," it is more accurate to say that, until you open the box and observe the cat, the cat's state is ``alive or dead" with certain probabilities. More formally, 
+
+\begin{equation}
+	\ket{\psi_{\text{cat}}} = \alpha \ket{\mathrm{alive}} + \beta \ket{\mathrm{dead}},
+\end{equation}
+with $|\alpha|^2$ and $|\beta|^2$ being the probabilities of the cat being alive and dead, respectively. Thus, the principle of superposition states that a quantum system can exist in multiple states simultaneously until it is observed.
+
+Let us now move into the world of classical computing. Information in classical computers is stored in bits, which can be either
+
+$$0 \text{ or } 1.$$
+This is the basis of all information processing in classical computers, from texts, images, and videos to the software and applications we use. Take the words ``Quantum Mechanics," it can be represented in binary as follows:
+$$\text{Quantum Mechanics} \rightarrow $$ $$01010001 01110101 01100001 01101110 01110100 $$ $$01110101 01101101 00100000 01001101 01100101 01100011 $$ $$ 01101000 01100001 01101110 01101001 01100011 01110011.$$
+Binary representation looks complicated, but thankfully, computers (and by design) are really good at handling these binary representations. Now, if there is information, then there is also processing of information. In classical computers, we use logic gates to perform this, such as AND, OR, and NOT. These gates take in bits as input and produce bits as output based on certain rules. For example, an AND gate takes in two bits and produces a 1 only if both bits are 1; it produces a 0. An OR gate takes in two bits and produces a 1 if at least one of the bits is 1; it produces a 0. A NOT gate takes in one bit and produces the opposite bit as output. It is quite impressive that if we take just an absurd number of these gates and connect them together in the right way, we can perform any computation that we want.
+
+Moving on to quantum computers, we still have bits, but they are a little different. They are called quantum bits or `qubits' for short. Just like the classical bits, qubits can also be in the state of 0 or 1, but this time they can be both 0 and 1 at the same time, just like Schrödinger’s cat, due to the principle of superposition. Thus, a qubit can be represented as
+$$\ket{\psi} = \alpha \ket{0} + \beta \ket{1},$$
+with $|\alpha|^2$ and $|\beta|^2$ being the probabilities of the qubit being in the state of 0 and 1, respectively, like before. We often represent the states $\ket{0}$ and $\ket{1}$ in the vector form as follows,
+\begin{equation}
+\ket{0} = \begin{pmatrix}
+	1 \\
+	0
+\end{pmatrix}, \quad \ket{1} = \begin{pmatrix}
+	0 \\
+	1
+\end{pmatrix}.
+\end{equation}
+Similarly, we also have quantum gates that operate on the qubits. There are certain gates that are similar to classical gates, such as the quantum NOT gate (also called the X gate), which takes in a qubit and produces the opposite qubit as output.
+$$
+\begin{quantikz}
+\lstick{$\ket{0}$} & \gate{X} & \rstick{$\ket{1}$} \qw
+\end{quantikz}
+$$
+or,
+$$
+\begin{quantikz}
+\lstick{$\ket{1}$} & \gate{X} & \rstick{$\ket{0}$} \qw
+\end{quantikz}
+$$
+However, there are also quantum gates that have no classical counterpart, such as the Hadamard gate, which takes in a qubit and produces a superposition of the qubit as output,
+$$
+\begin{quantikz}
+\lstick{$\ket{0}$} & \gate{H} & \rstick{$\frac{1}{\sqrt{2}}(\ket{0} + \ket{1})$} \qw
+\end{quantikz}
+$$
+Just like in classical computing, we are not limited to one qubit; we can have multiple qubits and apply gates to them to perform calculations. We write multiple qubits as a tensor product of the individual qubits,
+\begin{equation}
+	\ket{\psi} = \ket{0} \otimes \ket{1} = \begin{pmatrix}
+		1 \\
+		0
+	\end{pmatrix}
+	\otimes \begin{pmatrix}
+		0 \\
+		1
+	\end{pmatrix} = \begin{pmatrix}
+		0 \\
+		1 \\
+		0 \\
+		0
+	\end{pmatrix}.
+\end{equation}
+For convenience, we often write this as $\ket{01}$ instead of $\ket{0} \otimes \ket{1}$, and we can have as many qubits as we want. Now, here is an interesting problem. Let us take our Hadamard gate again for example, and apply it to the first qubit of the two-qubit state $\ket{00}$,
+$$\begin{quantikz}
+\lstick{$\ket{0}$} & \gate{H} & \rstick{$\frac{1}{\sqrt{2}}(\ket{0} + \ket{1})$} \qw \\
+\lstick{$\ket{0}$} & \qw & \rstick{$\ket{0}$} \qw
+\end{quantikz}
+$$
+That is to say,
+\begin{equation}
+\ket{00} \xrightarrow{H} \frac{1}{\sqrt{2}}(\ket{00} + \ket{10}).
+\end{equation}
+Then, we apply a controlled-NOT ($CX$) gate, such that $CX|00 \rangle = |00 \rangle$ and $CX|10 \rangle = |11 \rangle$. That is, the X gate only activates if the controlling qubit is $1$, which in this case is the first qubit. This gives us,
+\begin{equation}
+\frac{1}{\sqrt{2}}(\ket{00} + \ket{10}) \xrightarrow{CX} \frac{1}{\sqrt{2}}(\ket{00} + \ket{11}).
+\end{equation}
+Now, if we are to measure the state of the first qubit, we will get 0 with probability $|\alpha|^2 = \frac{1}{2}$ and 1 with probability $|\beta|^2 = \frac{1}{2}$. If we get 0, then the only possible state of the system is $\ket{00}$, but if we get 1, then the only possible state of the system is $\ket{10}$. Thus, in this case, the state of the second qubit is completely determined by the state of the first qubit. This is what we call quantum entanglement, where the state of one qubit is dependent on the state of another qubit even though they are not directly interacting with each other. This is a unique feature of quantum computing with no classical counterpart, and it is one of the key factors that make quantum computing so powerful for certain types of problems.
+
+Naturally, the question arises: what are these certain problems that quantum computing is powerful for? Actually, there are quite a few problems with many of the popular ones, such as Shor’s algorithm \cite{shor} and Grover’s algorithm \cite{grover}, which are more focused on cryptography and search problems. However, there are also problems in physics where quantum computing is powerful. The nature of a quantum computer suggests that it must be good at simulating quantum systems. In fact, Richard Feynman suggested this idea back in the 1980s \cite{feynman},
+
+\say{\textit{Nature isn’t classical, dammit, and if you want to make a simulation of Nature,
+You’d better make it quantum mechanical, and by golly, it’s a wonderful problem
+because it doesn’t look so easy.}}
+
+This is not to say that classical computers are useless for simulating quantum systems; in fact, methods such as exact diagonalization, quantum Monte Carlo, and density matrix renormalization group are quite powerful and remain standard tools in the field. However, the issue with classical computers is their limited scalability. Say we find ourselves at a 20th Century Pet Expo, and at Schrödinger's stall there are multiple boxes $N$, each containing a cat. The cat as we know can either be alive or dead, so it has two degrees of freedom. If we wanted to describe the state of the system of $N$ boxes, we would need to consider all possible combinations of the states of the cats in the boxes. This means that the state of the system can be represented as a vector in a Hilbert space whose dimension scales exponentially with the number of boxes, specifically 
+
+\begin{equation}
+\text{dim}(\mathcal{H}) = 2^N.
+\end{equation}
+So, if we wanted to describe 10 boxes with 2 degrees of freedom each, we would need to store information about $2^{10} = 1024$ different states! Thus storing the system's state on a classical computer requires an exponential amount of memory. Thus, methods that work well for small systems, such as exact diagonalization, become intractable for larger systems. For the same system, quantum computers provide a different approach: Instead of classically storing every amplitude of a quantum state, a quantum processor naturally occupies a Hilbert space, and the state is encoded physically in the device itself rather than as a list of numbers stored in memory. This time the scaling is linear requiring only,
+\begin{equation} \log_2(\text{dim}(\mathcal{H})) =  \log_2{2^N} = N \ \text{qubits.}
+\end{equation}
+ For 10 boxes, we would need only 10 qubits to represent the system's state! Then we use gates to manipulate the system's state and perform measurements to extract information about it. So, the problem is not any less complicated, but the quantum computer is a more natural platform for simulating quantum systems.
+
+
+\section*{The Problem: Correlated Models}
+
+
+With our goal of simulating quantum systems using quantum algorithms, condensed matter physics provides a rich playground for testing these algorithms. In this field, we study systems composed of a large number of interacting particles, where the interactions among small particles give rise to remarkable collective behavior. Additionally, because of strong interactions, this field is not only theoretically intractable at times but also computationally demanding. Thus, it is a natural candidate for testing quantum algorithms.
+
+Condensed matter physics contains many “emerging” phenomena. Magnetism, for example, arises from correlated spins in a material aligning (for the case of ferromagnetism) or anti-aligning (for the case of antiferromagnetism). Superconductivity also arises when correlated electrons form Cooper pairs and condense into a macroscopic quantum state. Mott insulators, which we will actually look at models of, arise from strong electron-electron interactions that localize electrons and prevent them from conducting electricity. Now, real materials are quite complicated, and thus it is often useful to study simplified models that capture the essential physics of these phenomena. Thankfully, there are many such models that can be represented as Hamiltonians, studied using the formalism of quantum mechanics, and naturally simulated using quantum algorithms. The simplest of such lattice models is the tight-binding model,
+
+\begin{equation}
+\hat{H} = -t \sum_{\langle i,j \rangle} (c_i^\dagger c_j + c_j^\dagger c_i).
+\end{equation}
+What makes the tight-binding model simple is that it is non-interacting and only has particles hopping from one lattice site to another. It is a single-particle model and thus exactly solvable. Now, one might see this to be redundant given our discussions focusing on interactions, but it is actually quite useful to understand the non-interacting case first before we add interactions. Then, if we are to say that two particles occupying the same site interact with each other with an energy cost $U$, then we have the Hubbard model,
+
+\begin{equation}
+\hat{H} = -t \sum_{\langle i,j \rangle} (c_i^\dagger c_j + c_j^\dagger c_i) + U \sum_i n_{i\uparrow} n_{i\downarrow}.
+\end{equation}
+The Hubbard model is a simple model that captures the essential physics of correlations. For instance, we can make a Mott insulator by tuning the model parameters so that electrons are localized and cannot conduct electricity. Finally, we have the t-J model,
+
+\begin{equation}
+\hat{H} = -t \sum_{\langle i,j \rangle} (c_i^\dagger c_j + c_j^\dagger c_i) + J \sum_{\langle i,j \rangle} (\mathbf{S}_i \cdot \mathbf{S}_j - \frac{1}{4} n_i n_j).
+\end{equation}
+which is a further extension of the Hubbard model and is also considered an effective model of the Hubbard model in the limit of large interaction $U$. The t-J model idea is simple: imagine we have a Hubbard model with a large interaction term $U$. In this limit, it becomes energetically unfavorable for two electrons to occupy the same site. Thus, we forbid two electrons to occupy the same site (double occupancy). However, if we are suggesting the interaction is so strong that double occupancy is forbidden, then we need to consider the interaction between electrons on neighboring sites. This is where the J term comes in, which describes the interaction between electrons on neighboring sites. The t-J model is a simple model that captures the essential physics of strong correlations in the limit of large $U$. The t-J model is often used to study high-temperature superconductors \cite{tjmodel}, which are strongly correlated materials that exhibit superconductivity at relatively high temperatures.
+
+We will revisit these models in more detail in Act II once we have developed the necessary tools to study them. For now, it is important to understand that these models can be naturally simulated using quantum algorithms by structure. One can imagine each qubit representing the occupation of a site, and then we can use gates to simulate the hopping and interaction terms in the Hamiltonian.
+
+\section*{The Bigger Problem: Green’s Function}
+\begin{center}
+\textit{What happens when a single electron is added or removed from a material?}
+\end{center}
+
+This seemingly simple idea is behind some of the most profound results in condensed matter physics. It is common for researchers to inject and eject electrons and measure the resulting energy spectrum. And the energy spectrum reveals much more than the behavior of the single particle itself: it shows how that electron propagates through and interacts with the many-body system.
+
+The tool that we use to understand this process is called the Green’s function. In classical physics, Green’s function is a powerful mathematical tool for solving inhomogeneous differential equations. In quantum mechanics, the Green’s function describes the propagation of particles and their interactions with the environment. The Green’s function itself looks relatively simple for lattice models,
+
+\begin{equation}
+G_{ij}(t) = -i \langle \psi_0 | { c_i(t) c_j^\dagger(0) }| \psi_0 \rangle,
+\end{equation}
+But it contains a lot of information about the system. However, it is important to note that we won’t be using this simple form of the Green’s function in this thesis for too long, and will move on to the Lehmann representation of the Green’s function.
+
+\begin{equation}
+G_{ij}(\omega) = \sum_n \left( \frac{\langle \psi_0 | c_i | n \rangle \langle n | c_j^\dagger | \psi_0 \rangle}{\omega - (E_n - E_0) + i\eta} + \frac{\langle \psi_0 | c_j^\dagger | n \rangle \langle n | c_i | \psi_0 \rangle}{\omega + (E_n - E_0) - i\eta} \right),
+\end{equation}
+which can actually be computed using quantum algorithms. Now, this is not the only way to understand how particles propagate and interact with the environment; in fact, we do so experimentally all the time through methods such as angle-resolved photoemission spectroscopy (ARPES) \cite{ARPES}, scanning tunneling microscopy \cite{STM}, etc. So, what we are doing here is relevant physically as well.
+
+For this reason, the act of adding or removing a single electron is not a minor perturbation but an elegant way to approach many-body physics, and this seemingly simple question becomes a central window into the quantum behavior of matter.
+
+
+
+
+\section*{A Proposed Solution: Quantum Algorithms}
+It seems like we have a way to represent all the problems we have pretty well; the challenge is not writing down the Hamiltonian but rather solving it. Thus, this preceding discussion motivates the central objective of this work: to explore whether quantum computational methods can be used to study physically meaningful observables in strongly correlated many-body systems. Rather than treating quantum computing as an abstract computational exercise, this thesis views it as a practical tool for condensed-matter physics. 
+
+
+
+The primary systems considered are lattice models of interacting fermions, particularly the Hubbard and t-J models. 
+
+At their very basic level, they already capture the essential physics of strong correlations; their computational demands make them ideal candidates for testing quantum algorithms. 
+
+
+
+The main observable of interest is the Green's function, whose computation is a far more challenging task than simply finding the ground state of the system, but it is also a more physically meaningful observable. To investigate this problem, we will use Variational Quantum Algorithms (VQAs), a class of algorithms that employ a hybrid quantum-classical approach to solve optimization problems. The Variational Quantum Eigensolver (VQE) is a specific type of VQA used to find the ground-state energy of a quantum system and is quite popular in quantum computing for chemistry and physics. This method was first introduced by Peruzzo et al. in 2014 \cite{Peruzzo_2014} to calculate the ground-state energy of the $He-H^+$ molecule, and since then it has been widely used and studied in the field.
+
+However, our Lehmann representation of the Green's function requires us to find not only the ground state but also the excited states of the system for different particle numbers, which is a much more challenging task. Thus, we will use more general VQAs. We will look into simple modifications of VQE, such as Variational Quantum Deflation (VQD) \cite{Higgott_2019}, which is a method for finding excited states of a quantum system by iteratively deflating the ground state. However, this will not be sufficient for our purposes, and thus we will be moving on to more advanced methods such as Subspace-Search Variational Quantum Eigensolver (SSVQE) \cite{SSVQE2019}, which is a method for finding multiple eigenstates of a quantum system by searching for a subspace of the Hilbert space that contains the desired eigenstates. All of these methods will require the development of ansatz states, parameterized quantum states that can be optimized to find the system's ground and excited states. We will focus more on the Hamiltonian Variational Ansatz (HVA) \cite{Park2024hamiltonian} design, which is a type of ansatz that is designed to capture the physics of the system by using the terms in the Hamiltonian to construct the ansatz. With all of this in place, we should be able to compute the system's Green's function and thus understand how particles propagate and interact with the environment in these strongly correlated systems.
+
+
+
+The Hubbard model has already been well studied in this specific context \cite{hubbard1} \cite{hubbard2} \cite{hubbard3}, so the focus will be more on learning and understanding the methods and algorithms. In fact, a large part of this thesis is simply reproducing the results of Endo et al.'s paper \cite{Endo_2020}, which uses a quantum-simulation-based Green's-function pipeline for the Hubbard model with VQE. On the other hand, the t-J model is much less studied in the context of quantum computing; the focus will be more on developing new methods and algorithms using the HVA framework. 
+
+
+
+Now, there are some caveats to this work. First, much of the existing work on quantum algorithms has already been done on a large scale using quantum computers \cite{powers2022exploringfinitetemperatureproperties} or clusters of classical computers \cite{PhysRevA.111.052619}, and, given resource limitations, we will not be able to do so in this work. However, we will run small-scale simulations on classical computers, which are designed to scale to larger systems and can thus be implemented on quantum computers in the future. Second, we will not be doing any error mitigation or error correction in this work, which is a crucial part of quantum computing but is also a very large topic on its own; thus, we will leave it for future work. Thus, one of the main challenges of this thesis is to design algorithms for the t-J model that should be implementable on near-term quantum devices. One advantage of focusing on smaller system sizes is that we already have many classical, tried-and-true methods for small-scale systems that we can use as benchmarks for our quantum algorithms. In fact, our system sizes will be small enough that we will compute the Green's function using exact diagonalization.
+
+
+\section*{Program: An Outline of the Thesis}
+This thesis is outlined in a peculiar way: it is divided into five Acts. This is inspired by Tristan Needham’s \emph{Visual Differential Geometry and Forms} \cite{needham2021visual}, whose division into five acts gives the mathematical development a sense of a staged narrative. This approach resonated deeply with the way this project evolved: from the foundational language of second quantization and lattice models to Green’s functions and variational algorithms, and finally to the dynamical Green’s function framework applied to strongly correlated systems. Organizing the work as acts rather than conventional parts felt like the most honest way to represent the progression of ideas. The acts are as follows:
+
+\begin{itemize}
+
+    \item Act I: The Language of Fermionic Many-Body Physics: Here we revisit the many-body problem in quantum mechanics and introduce the necessary tools to study it, such as second quantization. This act focuses on the language and formalism to be used throughout the thesis.
+
+    \item Act II: Fermions on a Lattice: In this act, we introduce the lattice models of interest. Here, we will look in more detail at the tight-binding, Hubbard, and t-J models and perform some example calculations to understand their physics.
+
+    \item Act III: The Spectral Problem: Here we introduce the Green's function, its Lehmann representation, and the spectral function, which will be the main observable of interest in this thesis. We will also look into some example calculations of the Green's function for the models we introduced in Act II.
+
+    \item Act IV: Variational Quantum Algorithms: This act is the heart of the thesis, where we introduce the variational quantum algorithms that we will be using to compute the Green's function. We will look into VQE, VQD, and SSVQE in detail and discuss how to design ansatz states for these algorithms.
+
+    \item Act V: Quantum Simulation of Correlated Models: In this final act, we will put everything together and apply the variational quantum algorithms to compute the Green's function for the Hubbard model and the t-J model. We will discuss the results and compare them with classical methods.
+
+\end{itemize}
+
+
+
+\end{document}

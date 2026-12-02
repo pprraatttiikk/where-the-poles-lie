@@ -1,0 +1,31 @@
+
+\documentclass[../../thesis.tex]{subfiles}   
+
+\begin{document}
+
+\chapter*{Conclusion}
+
+This thesis began with a fairly simple question: How can variational quantum algorithms be used not only to approximate the ground state of a correlated lattice model, but also to recover a physically meaningful dynamical observable? More specifically, can we use variational many-body states to reconstruct their Green's function and, from it, the spectral information?
+
+That question motivated the entire structure of this work. The early acts were devoted to building the language necessary to even ask it properly. The formalism of second quantization, fermionic Fock space, and symmetry sectors was introduced as the natural language in which both the physics and the algorithms could be expressed. The lattice models of interest : the tight-binding, Hubbard, and t-J models were then developed as increasingly rich examples of correlated quantum matter. Act IV on Variational Quantum Algorithms gave us the practical machinery for obtaining the states needed to evaluate that representation.
+
+The central goal of the thesis was therefore not simply to perform another VQE calculation, but to construct and test a full Green's function pipeline. That pipeline required three ingredients: a reliable approximation to the ground state in the $N$-particle sector, a method for obtaining excited states in the \(N+1\) and \(N-1\) sectors, and a way to assemble the resulting matrix elements and energies into the Green's function and spectral function. However, the last part was done classically. 
+
+The results show that our variational pipeline is successful, at least on a small benchmark system. In the non-interacting tight-binding model, the method reproduced the exact momentum-resolved spectral function, which is in perfect agreement. Given that we knew the dispersion for this system, we could check if our algorithm and benchmarks were sensible. The Hubbard model then provided the first genuinely interacting setting. Even in this more difficult case, the VQE+SSVQE pipeline reproduced the dominant poles, their momentum dependence, and the main redistribution of spectral weight due to interactions. In the two-site system, this agreement was especially clean due to its simplicity, while in the four-site case, the spectral structure became richer and more demanding. Yet even there, the main low-energy poles and the overall shape of the Green's function remained well captured. 
+
+The t-J model was the most important and also the most demanding part of this thesis. The main challenge is that, unlike the Hubbard model, the t-J model forbids double occupancy. This meant that the computational ansatz must respect the same physical constraint as the model itself. Thus, we had to design a new ansatz that was much deeper than that of the Hubbard model. The results for the 3-site t-J model were perfect, however for the 4-site t-J model, we could only obtain a few excited states in the particle and hole sectors, which meant that we were missing the dominant peaks in the spectral function. This is likely because the spectral weight is much more distributed across the excited states in the t-J model than in the Hubbard model. Even in this case, our site-space Green's function still showed the correct symmetry structure, which is a good sign for our algorithm.
+
+One of the clearest lessons of the results chapter is that the physically relevant part of the spectral function is often carried by only a relatively small number of states, as we had already theorized when testing the abandoned Variational Quantum Deflation in Act IV. Even when only the first few excited states in the \(N+1\) and \(N-1\) sectors were computed, we recovered all the dominant peaks for Hubbard model. However, it seems like the t-J model had its peaks distributed more towards the higher energies. 
+
+All calculations were carried out for small systems, where exact diagonalization could still be used as a benchmark. The results, therefore, do not yet demonstrate quantum supremacy, nor have we developed error mitigation methods for actual hardware implementation. These limitations are real, but our true goal was to test and design scalable circuits, which we did.  In this sense, the main achievement of this thesis is not numerical scale, but structural demonstration. It shows that the Green's function problem can be formulated naturally for variational quantum computation, and that a physically motivated ansatz can be constructed for both the Hubbard and t-J models.
+
+There are many natural directions for future work. The most immediate is to push the same framework to larger lattices or higher excited states, which would require superior hardware. It can also be valuable to investigate more carefully how symmetry and translational structures of these models can be enforced in the variational procedure. One very practical extension is also to experiment with the t-J ansatz we developed and figure out how to make it shallower while still maintaining good results for our pipeline. Beyond that, Endo et al. \cite{Endo_2020} proposed an ambitious extension: finite-temperature Green's functions. 
+
+Overall, the conclusion of this work is simple. Quantum computation becomes most interesting when it is not treated as an abstract algorithm, but as a new way of expressing physical structure in the theories. The models studied in this thesis are precisely chosen because their physics is encoded in constraints and symmetries that naturally inform the design of variational circuits. If there is a central lesson of this thesis, it is that quantum algorithms for many-body physics become stronger when they are informed by theory.
+
+\end{document}
+
+
+
+
+

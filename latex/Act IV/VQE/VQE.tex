@@ -1,0 +1,466 @@
+\documentclass[../../thesis.tex]{subfiles}   
+
+
+\begin{document}
+\chapter{Variational Quantum Eigensolver}
+
+The goal of this chapter is to understand the core component of our variational approach to perform our calculation: the Variational Quantum Eigensolver (VQE). VQE was first proposed in 2014 by a group working on a photonic quantum processor \cite{Peruzzo_2014}, and it is now widely used in quantum computing. VQE is a hybrid quantum-classical algorithm that finds the ground-state energy of a quantum system by preparing a trial state on a quantum computer and then classically minimizing it to obtain the lowest-energy state. This chapter will detail the basics of the Variational Principle with an example of a 1D quantum harmonic oscillator. Following this, we will discuss in detail the VQE algorithm, the fermion-to-qubit mapping, and finally implement the VQE algorithm for a 1D spinless tight-binding model to obtain its Green's function. 
+
+\section{The Variational Principle}
+\subsection{The Rayleigh-Ritz Variational Principle}
+
+
+VQE is grounded in the variational principle. The principle under focus is the Rayleigh-Ritz variational principle \cite{arfken_weber_rayleigh_ritz_1985}, which we can demonstrate in detail. Consider a Hamiltonian $\hat{H}$ acting on a Hilbert space $\mathcal{H}$, and let $\ket{n}$ be the eigenstates of $\hat{H}$ with corresponding eigenvalues $E_n$, such that we have the familiar eigenvalue equation:
+\begin{equation}
+\hat{H} \ket{n} = E_n \ket{n}.
+\end{equation}
+Now, we can express any arbitrary state $\ket{\psi}$ in the Hilbert space as a linear combination of the eigenstates:
+\begin{equation}
+\ket{\psi} = \sum_n c_n \ket{n},
+\end{equation}
+where $c_n = \braket{n|\psi}$ are the coefficients of the expansion. The expectation value of the Hamiltonian in the state $\ket{\psi}$ can be calculated as follows:
+\begin{equation}\bra{\psi} \hat{H} \ket{\psi} = \sum_{m,n} c_m^* c_n \bra{m} \hat{H} \ket{n} = \sum_{m,n} c_m^* c_n E_n \delta_{mn} = \sum_n |c_n|^2 E_n.\end{equation}
+Conventionally, the eigenvalues $E_n$ are ordered such that $E_0 \leq E_1 \leq E_2 \leq \ldots$, where $E_0$ is the ground state energy. Thus, we can write:
+\begin{equation}\bra{\psi} \hat{H} \ket{\psi} = \sum_n |c_n|^2 E_n \geq E_0 \sum_n |c_n|^2 = E_0.\end{equation}
+This inequality holds as the coefficients $|c_n|^2$ sum to 1 as $\ket{\psi}$ is normalized.
+
+Therefore, we have shown that the expectation value of the Hamiltonian in any state $\ket{\psi}$ is always greater than or equal to the ground state energy $E_0$. This is the essence of the variational principle, which states that for any trial wavefunction $\ket{\psi}$, the expectation value of the Hamiltonian provides an upper bound to the ground state energy.
+
+\subsection{Parameterized Trial State and Minimization Problem}
+
+The variational principle can now be applied to formulate a minimization problem to determine the ground-state energy. A parameterized trial state $\ket{\psi(\boldsymbol{\theta})}$ is introduced where $\boldsymbol{\theta}$ represents a set of parameters that can be adjusted such that
+
+\begin{equation} E_0 = \min_{\boldsymbol{\theta}} \bra{\psi(\boldsymbol{\theta})} \hat{H} \ket{\psi(\boldsymbol{\theta})}, \end{equation} where we assume the trial state to be normalized. This formulation allows us to use optimization techniques to find the parameters $\boldsymbol{\theta}$ that minimize the expectation value of the Hamiltonian, thereby providing an approximation to the ground-state energy. There are a few important points to note here:
+\begin{itemize}
+
+    \item The choice of the parameterized trial state $\ket{\psi(\boldsymbol{\theta})}$ is very important. A well-chosen trial state can lead to a good approximation of the ground state energy, while a poorly chosen one might not provide useful results. Thus, the trial state should be flexible enough to capture features of the true ground state. Additionally, for harder problems, the trial state might need to be more complex with a higher numbers of parameters.
+
+    \item The minimization problem can be solved using theoretical optimization methods as well as numerical optimization techniques, which would depend on the complexity of the problem and the nature of the parameter space. For instance, gradient-based optimization methods can be used when the parameter space is smooth and differentiable, whereas gradient-free methods may be more suitable for non-smooth or noisy systems. An example of minimization in the next section will be carried out using both theoretical and numerical optimization techniques.
+
+\end{itemize}
+\section{Minimization Example: 1D Quantum Harmonic Oscillator}
+\subsection{Analytical Minimization}
+To illustrate the variational principle and the minimization problem, let us consider the 1D quantum harmonic oscillator. Firstly, let us remind ourselves of the Hamiltonian for the 1D quantum harmonic oscillator:
+\begin{equation}\hat{H} = \frac{\hat{p}^2}{2m} + \frac{1}{2} m \omega^2 \hat{x}^2,\end{equation}
+where $\hat{p}$ is the momentum operator, $\hat{x}$ is the position operator, $m$ is the mass of the particle, and $\omega$ is the angular frequency of the oscillator. The ground state energy of the quantum harmonic oscillator is known to be $E_0 = \frac{1}{2} \hbar \omega$ \cite{Griffiths_2018}. 
+In order to apply the variational principle, let us choose a normalized Gaussian trial wavefunction of the following form as a best guess for the ground state:
+\begin{equation}\psi_{\alpha}(x) = \left(\frac{\alpha}{\pi}\right)^{1/4} e^{-\frac{\alpha x^2}{2}},\end{equation}
+where we are now choosing a single parameter $\alpha$ to optimize. The ground state energy by the variational principle can be calculated as the expectation value of the Hamiltonian with respect to the trial wavefunction:
+\begin{equation}E(\alpha) = \bra{\psi_{\alpha}} \hat{H} \ket{\psi_{\alpha}}.\end{equation}
+Because the Hamiltonian is linear, we can calculate the expectation value of each term separately. Firstly, we calculate the kinetic energy term:
+\begin{align*}
+\Braket{\psi_{\alpha} \Big| \frac{\hat{p}^2}{2m} \Big| \psi_{\alpha}} &= -\frac{\hbar^2}{2m} \int_{-\infty}^{\infty} \psi_{\alpha}^*(x) \frac{d^2}{dx^2} \psi_{\alpha}(x) dx \\
+&= -\frac{\hbar^2}{2m} \int_{-\infty}^{\infty} \left(\frac{\alpha}{\pi}\right)^{1/2} e^{-\alpha x^2} \left(-\alpha + \alpha^2 x^2\right) dx \\
+&= \frac{\hbar^2 \alpha}{4m}.
+\end{align*}
+Next we calculate the potential energy term:
+\begin{align*}
+\Braket{\psi_{\alpha} \Big| \frac{1}{2} m \omega^2\hat{x}^2 \Big | \psi_{\alpha}} &= \frac{1}{2} m \omega^2 \int_{-\infty}^{\infty} \psi_{\alpha}^*(x) x^2 \psi_{\alpha}(x) dx \\
+&= \frac{1}{2} m \omega^2 \int_{-\infty}^{\infty} \left(\frac{\alpha}{\pi}\right)^{1/2} e^{-\alpha x^2} x^2 dx \\
+&= \frac{m \omega^2}{4 \alpha}.
+\end{align*}
+Combining these two terms, we get the total energy expectation value:
+\begin{equation}E(\alpha) = \frac{\hbar^2 \alpha}{4m} + \frac{m \omega^2}{4 \alpha}.\end{equation}
+Finally, to find the optimal $\alpha$ that minimizes this energy, we take an $\alpha$ derivative of $E(\alpha)$ and set it to zero:
+\begin{equation}
+\frac{dE}{d\alpha} = \frac{\hbar^2}{4m} - \frac{m \omega^2}{4 \alpha^2} = 0.
+\end{equation}
+Solving for $\alpha$ gives us:
+\begin{equation}\alpha = \frac{m \omega}{\hbar}.
+\end{equation}
+Substituting this $\alpha$ back into our expression for $E(\alpha)$, we find:
+
+\begin{equation}E(\alpha) = \frac{\hbar^2}{4m} \cdot \frac{m \omega}{\hbar} + \frac{m \omega^2}{4} \cdot \frac{\hbar}{m \omega} = \frac{1}{2} \hbar \omega.\end{equation}
+This result matches the known ground state energy we showed earlier! Thus, this example illustrates how the variational principle can be used to determine the ground-state energy of a quantum system. Note that one of the key reasons this example worked well is due to the choice of the trial wavefunction to be a Gaussian, which of the same functional form as the true ground state wavefunction of the harmonic oscillator that is \cite{Griffiths_2018}:
+
+\begin{equation}\psi_0(x) = \left(\frac{m \omega}{\pi \hbar}\right)^{1/4} e^{-\frac{m \omega x^2}{2 \hbar}},\end{equation} which we also can obtain using our value of the optimal $\alpha$. Thus, if we had chosen a different trial wavefunction, such as a regular exponential or a polynomial, we would not have obtained the correct ground-state energy. As we move to more complex problems in second-quantization models, the appropriate choice of the trial wavefunction becomes even more crucial and useful for calculating physics beyond the ground-state energy of the system.
+
+
+\begin{equation}E(\alpha) = \frac{\hbar^2 \alpha}{4m} + \frac{m \omega^2}{4 \alpha}.\end{equation}
+Finally, to find the optimal $\alpha$ that minimizes this energy, we take an $\alpha$ derivative of $E(\alpha)$ and set it to zero:
+
+\subsection{Numerical Minimization}
+Alongside the analytical minimization, we can also perform a numerical minimization. Numerical minimization will be at the heart of our VQE implementation, so it is helpful to understand how it works. The numerical method used is commonly known as a gradient descent method \cite{Franklin_2013}. The algorithm works as follows \footnote{For this problem all the constants are non-dimensionalized using $\hbar = m = \omega = 1$ for simplicity}:
+
+\begin{itemize}
+
+    \item Take an initial guess for the parameter $\alpha$ (in this case, we start with $\alpha = 3.0$).
+
+    \item Compute the energy $E(\alpha)$ (which is given by the expression derived earlier analytically) and its gradient with respect to $\alpha$ using finite difference approximation:
+
+    \begin{equation}\frac{dE}{d\alpha} \approx \frac{E(\alpha + \epsilon) - E(\alpha - \epsilon)}{2 \epsilon},\end{equation} where $\epsilon$ is a small finite difference step (the code used $\epsilon = 1e-6$).
+
+    \item Update the parameter $\alpha$ by subtracting the finite difference gradient multiplied by a step size $\eta$, which determines how big a step we take in the negative gradient:
+
+    \begin{equation}\alpha \leftarrow \alpha - \eta \frac{dE}{d\alpha},\end{equation} where $\eta$ is the step size or learning rate (e.g., $\eta = 0.6$).
+
+    \item This is repeated iteratively until convergence. The convergence itself is defined by the $\epsilon$ term.
+
+\end{itemize}
+
+The result of the numerical minimization is shown in Figure \ref{fig:variational_curve} and Figure \ref{fig:variational_iterations}. The numerical minimization found the energy to be $E(\alpha) = 0.5000000019493557,$ which gives a percent error of $3.9 \times 10^{-9}$ compared to the exact ground state energy of $E_0 = 0.5$. 
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\textwidth]{missing-assets/HO_variational_curve.pdf}
+    \caption[Example calculation of variational energy $E(\alpha)$ as a function of the parameter $\alpha$.]{The variational energy $E(\alpha)$ as a function of the parameter $\alpha$. The exact ground state energy $E_0$ is shown as a dashed line, and the optimal $\alpha$ found through numerical minimization is highlighted as the green point on the curve.}
+    \label{fig:variational_curve}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\textwidth]{missing-assets/HO_variational_iterations.pdf}
+    \caption[The energy $E(\alpha_k)$ at each iteration $k$ of the gradient descent optimization.]{The energy $E(\alpha_k)$ at each iteration $k$ of the gradient descent optimization. The dashed line represents the exact ground state energy $E_0$ and the descending $E(\alpha_k)$ value points (drawn with a curve for better visualization) shows how the energy converges to the ground state energy with $k$ iterations.}
+    \label{fig:variational_iterations}
+\end{figure}
+
+\newpage
+\section{VQE Implementation on a Quantum Computer}
+\subsection{Parameterized States in Quantum Circuits}
+
+Now that we have developed some intuition for the variational principle and minimization problems, we can discuss how to implement this on a quantum computer. Firstly, the parameterized trial state $\ket{\psi(\boldsymbol{\theta})}$ is now represented as a parameterized quantum circuit. $\boldsymbol{\theta}$ now represents the parameters of the quantum circuit, which can rotate the state in the Hilbert space. It is customary to write the parameterized quantum circuit as:
+
+\begin{equation}
+\ket{\psi(\boldsymbol{\theta})} = U(\boldsymbol{\theta}) \ket{\psi_{\mathrm{ref}}},
+\end{equation}
+where $U(\boldsymbol{\theta})$ is a unitary operator that depends on the parameters $\boldsymbol{\theta}$ and $\ket{\psi_{\mathrm{ref}}}$ is the initial state of the quantum system. Both $U(\boldsymbol{\theta})$ and $\ket{\psi_{\mathrm{ref}}}$ are written as layers of quantum gates in a quantum circuit, as shown in Figure \ref{fig:vqe_circuit}. We often refer to $U(\boldsymbol{\theta})$ as the ansatz. While in our previous example we had to be careful in choosing the trial wavefunction, in quantum computing we must carefully choose both the reference state and the ansatz. 
+
+\begin{figure}[h]
+\centering
+\begin{quantikz}
+\lstick{$\ket{0}$} & \gate[wires=4]{\ket{\psi_{\mathrm{ref}}}} & \gate[wires=4]{U(\boldsymbol{\theta})} & \qw \\
+\lstick{$\ket{0}$} & \qw & \qw & \qw \\
+\lstick{$\ket{0}$} & \qw & \qw & \qw \\
+\lstick{$\ket{0}$} & \qw & \qw & \qw
+\end{quantikz}
+\caption[General Layout of VQE state preparation: $\ket{0}^{\otimes n} \mapsto \ket{\psi_{\mathrm{ref}}} \mapsto U(\boldsymbol{\theta})\ket{\psi_{\mathrm{ref}}}$.]{General Layout of VQE state preparation: $\ket{0}^{\otimes n} \mapsto \ket{\psi_{\mathrm{ref}}} \mapsto U(\boldsymbol{\theta})\ket{\psi_{\mathrm{ref}}}$.}
+\label{fig:vqe_circuit}
+\end{figure}
+
+\subsection{The VQE Algorithm}
+
+The VQE algorithm itself is very dense and has many components. However, with the core ideas we have developed so far, we can now understand the VQE algorithm at a high level in Algorithm \ref{alg:vqe} and then proceed to break down each component in more detail. Calculating everything in Algorithm \ref{alg:vqe} is not as trivial as it seems, especially compared to purely classical numerical minimization. For instance, we can't actually measure the matrix element $\bra{\psi(\boldsymbol{\theta})} \hat{H} \ket{\psi(\boldsymbol{\theta})}$ directly on a quantum computer. We will discuss this in the next section; however, note that IBM's Qiskit library \cite{QiskitCommunity2017} provides a convenient interface for performing these calculations. 
+
+\begin{algorithm}
+\caption{Variational Quantum Eigensolver (VQE)}
+\label{alg:vqe}
+\begin{algorithmic}[1]
+\Require Hamiltonian $\hat{H}$, reference state $\ket{\psi_{\mathrm{ref}}}$, ansatz $U(\theta)$, classical optimizer (COBYLA used)
+\Ensure Approximate ground state $\ket{\psi(\theta^\star)}$ and ground state energy $E(\theta^\star)$
+
+\State Initialize circuit parameters $\theta$
+\Repeat
+    \State Prepare the trial state
+    \[
+    \ket{\psi(\theta)} = U(\theta)\ket{\psi_{\mathrm{ref}}}
+    \]
+    \State Measure the energy expectation value
+    \[
+    E(\theta) = \bra{\psi(\theta)} \hat{H} \ket{\psi(\theta)}
+    \]
+    \State Update $\theta$ using the classical optimizer to reduce $E(\theta)$
+\Until{convergence}
+
+\State Return approximate ground state
+\[
+\ket{\psi(\theta^\star)} = U(\theta^\star)\ket{\psi_{\mathrm{ref}}}
+\]
+\State Return approximate ground state energy
+\[
+E(\theta^\star) = \bra{\psi(\theta^\star)} \hat{H} \ket{\psi(\theta^\star)}
+\]
+
+\end{algorithmic}
+\end{algorithm}
+
+
+
+\subsection{Calculation of Expectation Value on a Quantum Computer}
+
+We first need to understand exactly what `measurement' means in the context of a quantum circuit. A measurement in quantum computing is usually performed in the computational basis, which, on a quantum computer, is the basis spanned by the Pauli $Z$ operators. An example of such a basis is just the stand basis $\ket{0}$ and $\ket{1}$ for a single qubit as they are eigenstates of the $Z$ operator. However, the Hamiltonians $\hat{H}$ we work with are far more complex, so we need to reduce the problem by expressing the Hamiltonian in terms of a sum of simpler operators that can be measured directly on the quantum computer. This is done by decomposing the Hamiltonian into a sum of Pauli strings \cite{TILLY20221}:
+
+\begin{equation}\hat{H} = \sum_j c_j P_j,
+\end{equation}
+
+where the $c_j$ are coefficients and $P_j \in {I, X, Y, Z}^{\otimes n}$ are tensor products of Pauli operators acting on $n$ qubits. Now, we did just say that the computational basis is the eigenbasis of the $Z$ operator, so how do we deal with the other Pauli operators? The key is simply to perform a projective measurement in the appropriate basis. For instance, say we have to measure the $X$ operator; we need to change the basis to its eigenbasis. So, we do this by rotating the state into the $X$ eigenbasis using a Hadamard gate \footnote{The Hadamard gate is given by the matrix $H = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$.} before performing the measurement in the computational basis. This is shown in Figure \ref{fig:Xbasis}.
+\begin{figure}
+\centering
+\begin{quantikz}
+\lstick{$\ket{\psi}$} & \gate{H} & \meter{} & \rstick{$Z$}
+\end{quantikz}
+\caption[Measurement of the Pauli $X$ operator.]{Measurement of the Pauli $X$ operator. A Hadamard gate is used to rotate the state into the $X$ eigenbasis, and then a standard computational ($Z$) basis measurement is performed.}
+\label{fig:Xbasis}
+\end{figure}
+Similarly, for the $Y$ operator, we use a different rotation which is given by the Hadamard gate $H$ followed by a phase gate $S$\footnote{The phase gate $S$ is given by the matrix $S = \begin{pmatrix} 1 & 0 \\ 0 & i \end{pmatrix}$.}, which is shown in the figure \ref{fig:Ybasis}. 
+\begin{figure}
+\centering
+\begin{quantikz}
+\lstick{$\ket{\psi}$} & \gate{H} & \gate{S} & \meter{} & \rstick{$Z$}
+\end{quantikz}
+\caption[Measurement of the Pauli $Y$ operator.]{Measurement of the Pauli $Y$ operator. A combination of a Hadamard gate $H$ and a phase gate $S$ is used to rotate the state into the $Y$ eigenbasis, and then a standard computational ($Z$) basis measurement is performed.}
+\label{fig:Ybasis}
+\end{figure}
+
+Given that we now understand how to measure the expectation value of each Pauli string $P_j$, the Hamiltonian expectation value is calculated as:
+\begin{equation}
+E(\boldsymbol{\theta}) = \bra{\psi(\boldsymbol{\theta})} \hat{H} \ket{\psi(\boldsymbol{\theta})} = \sum_j c_j \bra{\psi(\boldsymbol{\theta})} P_j \ket{\psi(\boldsymbol{\theta})}.
+\end{equation}
+This now tells us that the number of measurements we need to perform on the quantum computer equals the number of Pauli strings in the Hamiltonian's decomposition. So, for a complex Hamiltonian with many terms, this can lead to a large number of measurements, which can be computationally expensive. However, there are techniques to mitigate this issue, such as grouping commuting Pauli strings so they can be measured simultaneously \cite{McClean_2016}. For this work, we will use the Qiskit library,, which provides built-in functions for efficiently performing this grouping and measurement. 
+
+Another important point to note is that the measurement process on a quantum computer is not exact, like what one would do analytically or even numerically on a classical computer. Instead, the nature of a quantum computer is inherently probabilistic, and so is the measurement of the expectation value. Thus, the expectation value is actually more of an `estimator' one might recognize from classical probability theory \cite{Anderson_Seppalainen_Valko_2018}. This is written as:
+\begin{equation} \hat{\mu} = \frac{1}{N} \sum_{i=1}^N K_i \end{equation}
+where $K_i$ is the outcome of the $i$-th measurement and $N$ is the total number of measurements performed. An incredible result from classical probability theory is the law of large numbers, which states that as $N$ goes to infinity, the estimator $\hat{\mu}$ converges to the true expectation value $\mu$ with probability 1 \cite{Anderson_Seppalainen_Valko_2018}. Thus, in practice, our expectation value of the Hamiltonian looks like:
+\begin{equation} E(\boldsymbol{\theta}) \approx \hat{E}(\boldsymbol{\theta}) = \sum_j c_j \hat{P}_j,\end{equation}
+where $\hat{P}_j$ is the estimator for the expectation value (not the $\hat{}$ for an operator!) of the Pauli string $P_j$. In addition to our optimization problem, we also need to consider the statistical error in our energy estimation, which can affect the convergence of our optimization. The $N$ number of measurements is commonly referred to as the `number of shots' in quantum computing, and this is a parameter that we will be tuning accordingly in our implementation of VQE.
+
+\section{Variational Quantum Deflation}
+
+As you might have noticed from previous chapters (and the title of this thesis!), we are interested in calculating the Green's function of the quantum system we desire. In act III, we obtained the Lehmann representation of the Green's function. This representation requires us to calculate not only the ground-state energy but also the excited-state energies for different particle-number sectors. Thus, our VQE algorithm needs to be modified to calculate these excited-state energies. Fortunately, this is not much more difficult than the original VQE algorithm. The only modification needed is to change the minimization problem. So, let us define a new energy function (again, more formally in optimization, this is the cost function) to include an extra term:
+\begin{equation}
+    E_k(\boldsymbol{\theta}) = \bra{\psi(\boldsymbol{\theta})} \hat{H} \ket{\psi(\boldsymbol{\theta})} + \beta  |\braket{\psi(\boldsymbol{\theta})|\psi_0}|^2.
+\end{equation}
+
+Here, $\ket{\psi_0}$ is the ground state that we would have already approximated using the original VQE algorithm. Notice that by definition, the second term is either $0$ (in the case that $\ket{\psi(\boldsymbol{\theta})}$ is orthogonal to $\ket{\psi_0}$) or positive (in the case that $\ket{\psi(\boldsymbol{\theta})}$ has some overlap with $\ket{\psi_0}$). So, in this case, our energy function is minimized when $\ket{\psi(\boldsymbol{\theta})}$ is orthogonal to $\ket{\psi_0}$ due to the positive $\beta$ term, which is exactly what we want for the first excited state. Additionally, we know this is going to be an approximation to the first excited state because while its energy is greater than the ground state energy, it is still going to have less energy than the second excited state, and assuming our minimization algorithm is robust, we should reach the lowest possible state, which, due to the orthogonality term, has to be the first excited state. Then, we repeat this for higher energies. The $\beta$ term is a parameter we tune to control how much we want to penalize the overlap with the ground state. Ideally, if $E_0$ is the ground state energy and $E_1$ is the first excited state energy, we want to choose $\beta$ such that $E_0 + \beta > E_1$ so that the optimization will prefer to find the first excited state rather than just finding a state with some overlap with the ground state. This method of calculating excited states is commonly known as variational quantum deflation \cite{Higgott_2019}, and if one follows this logic, it can be extended to calculate higher excited states by adding more terms to the energy function. So, in general, the energy function for the $k$-th excited state can be written as:
+\begin{equation}
+    E_k(\boldsymbol{\theta}) = \bra{\psi(\boldsymbol{\theta})} \hat{H} \ket{\psi(\boldsymbol{\theta})} + \sum_{i=0}^{k-1} \beta_i  |\braket{\psi(\boldsymbol{\theta})|\psi_i}|^2,
+\end{equation}
+where $\ket{\psi_i}$ are the previously calculated states and $\beta_i$ are the corresponding penalty parameters. However, note that one can also choose a single appropriate $\beta$ for all the terms. 
+
+
+It is important to note that the method relies on the assumption that the approximation of the previous state's energy is sufficiently accurate to yield a good approximation of the state itself. So, basically, as we increase the number of excited states we want to calculate, the error in our approximation of the previous states can accumulate, leading to worse approximations of the higher excited states. This can easily affect the accuracy of our Green's function calculation as well, so we will have to be careful to track errors in our approximations of the states, especially at higher excited states.
+
+
+\section{Fermion to Qubit Mapping}
+
+Some readers might recognize that the fermionic model is not directly in the language of Pauli strings as discussed above. Thus, to perform our desired calculations, we need to take our fermionic Hamiltonian and map it to a qubit Hamiltonian so that a quantum computer can understand it. This is actually a very well-understood problem in quantum computing. There are several methods for performing this mapping. The Jordan-Wigner transformation \cite{TILLY20221} is a popular method to perform this mapping and works well for one-dimensional systems. The Bravyi-Kitaev transformation \cite{BRAVYI2002210} is a more novel method that can be more efficient for more complex systems. For this thesis, we will use the Jordan-Wigner transformation to perform the mapping, as it is more straightforward, and our system is one-dimensional. 
+
+
+
+The Jordan-Wigner transformation maps fermionic creation and annihilation operators to qubit operators. Interestingly, Pascaul Jordan and Eugene Wigner originally developed this transformation to map spin systems (which are equivalent to qubits) to a fermionic system so they could solve the problem using the techniques they had for fermionic systems. Thus, we are technically performing the inverse Jordan-Wigner transformation, but for simplicity (and conventionally now that quantum computing is more popular), we will refer to it as the Jordan-Wigner transformation. The mapping is given by:
+
+\begin{equation}
+c_j = \left( \prod_{k=1}^{j-1} Z_k \right) \frac{X_j - iY_j}{2}, 
+\qquad 
+c_j^\dagger = \left( \prod_{k=1}^{j-1} Z_k \right) \frac{X_j + iY_j}{2},
+\end{equation}
+where $c_j$ and $c_j^\dagger$ are the fermionic annihilation and creation operators respectively, and $X_j$, $Y_j$, and $Z_j$ are the Pauli operators acting on the $j$-th qubit. Note that this transformation is for spinless fermions, where each lattice site corresponds to a single fermionic mode and therefore a single qubit.
+
+
+
+For a spinful fermionic system, each lattice site $j$ contains two modes for each spin $\sigma = \uparrow,\downarrow$. Given that the Jordan–Wigner transformation assigns one qubit per mode, a system with $L$ sites now requires $2L$ qubits, since we need two different qubits for $\uparrow$ and $\downarrow$. So, we chose an ordering of all $2L$ modes along a 1-D chain before applying the transformation. The ordering we will be using is:
+\[
+(1\uparrow, 1\downarrow, 2\uparrow, 2\downarrow, \ldots, L\uparrow, L\downarrow).
+\]
+So, each pair of site and spin $(j,\sigma)$ corresponds to a new and unique qubit index which we denote by $q(j,\sigma)$. The Jordan–Wigner transformation then becomes
+\begin{equation}
+c_{j,\sigma} = \left( \prod_{k=1}^{q(j,\sigma)-1} Z_k \right) \frac{X_{q(j,\sigma)} - iY_{q(j,\sigma)}}{2}, 
+\qquad 
+c_{j,\sigma}^\dagger = \left( \prod_{k=1}^{q(j,\sigma)-1} Z_k \right) \frac{X_{q(j,\sigma)} + iY_{q(j,\sigma)}}{2}.
+\end{equation}
+Both the spinful and spinless cases are similar in computation, but the spinful case just requires more qubits and a more careful ordering of the modes. While we will be using the spinful case for most of the actual computation in later chapters, using the spinless case for an initial example can help build intuition for the mapping. So, let us take the periodic tight-binding model and treat the spinless case. The Hamiltonian for the spinless tight-binding model is given by:
+\begin{equation}
+    \hat{H} = -t \sum_{i=1}^{L-1} (c_i^\dagger c_{i+1} + c_{i+1}^\dagger c_i) - t (c_L^\dagger c_1 + c_1^\dagger c_L),
+\end{equation}
+where $t$ is the hopping parameter and $L$ is the number of lattice sites. Note that we are including the periodic boundary condition in the Hamiltonian to map it directly. So, now let us apply the Jordan-Wigner transformation to this Hamiltonian. For the first hopping term, we have
+\begin{align*}
+c_i^\dagger c_{i+1}
+&=\left(\prod_{k=1}^{i-1} Z_k\right)\frac{X_i+iY_i}{2}
+\left(\prod_{k=1}^{i} Z_k\right)\frac{X_{i+1}-iY_{i+1}}{2} \\
+&=\left(\prod_{k=1}^{i-1} Z_k\right)\frac{X_i+iY_i}{2}
+\left(\prod_{k=1}^{i-1} Z_k\right)Z_i\frac{X_{i+1}-iY_{i+1}}{2} \\
+&=\frac{1}{4}(X_i+iY_i)\,Z_i\,(X_{i+1}-iY_{i+1}).
+\end{align*}
+Since \(Z_i\) commutes with operators on site \(i+1\), we only need to simplify its action on site \(i\). Using
+\[
+(X_i+iY_i)Z_i=-(X_i+iY_i),
+\]
+we obtain
+\begin{align*}
+c_i^\dagger c_{i+1}
+&=-\frac{1}{4}(X_i+iY_i)(X_{i+1}-iY_{i+1}) \\
+&=-\frac{1}{4}\Bigl(
+X_iX_{i+1}+Y_iY_{i+1}
++iY_iX_{i+1}-iX_iY_{i+1}
+\Bigr).
+\end{align*}
+For the Hermitian conjugate term,
+\begin{align*}
+c_{i+1}^\dagger c_i
+&=\left(\prod_{k=1}^{i} Z_k\right)\frac{X_{i+1}+iY_{i+1}}{2}
+\left(\prod_{k=1}^{i-1} Z_k\right)\frac{X_i-iY_i}{2} \\
+&=\frac{1}{4}(X_{i+1}+iY_{i+1})\,Z_i\,(X_i-iY_i).
+\end{align*}
+Again using the Pauli algebra,
+\[
+Z_i(X_i-iY_i)=X_i-iY_i,
+\]
+so that
+\begin{align*}
+c_{i+1}^\dagger c_i
+&=\frac{1}{4}(X_{i+1}+iY_{i+1})(X_i-iY_i) \\
+&=\frac{1}{4}\Bigl(
+X_iX_{i+1}+Y_iY_{i+1}
+-iY_iX_{i+1}+iX_iY_{i+1}
+\Bigr).
+\end{align*}
+Adding both contributions, the mixed terms cancel:
+\begin{align*}
+c_i^\dagger c_{i+1}+c_{i+1}^\dagger c_i
+&=\frac{1}{2}\Bigl(X_iX_{i+1}+Y_iY_{i+1}\Bigr).
+\end{align*}
+Therefore,
+\begin{align*}
+\sum_{i=1}^{L-1}(c_i^\dagger c_{i+1}+c_{i+1}^\dagger c_i)
+=
+\frac{1}{2}\sum_{i=1}^{L-1}
+\Bigl(X_iX_{i+1}+Y_iY_{i+1}\Bigr).
+\end{align*}
+Now consider the periodic boundary term:
+\begin{align*}
+c_L^\dagger c_1
+&=\left(\prod_{k=1}^{L-1} Z_k\right)\frac{X_L+iY_L}{2}\frac{X_1-iY_1}{2} \\
+&=\frac{1}{4}\left(\prod_{k=1}^{L-1} Z_k\right)(X_L+iY_L)(X_1-iY_1),
+\end{align*}
+and similarly,
+\begin{align*}
+c_1^\dagger c_L
+&=\frac{1}{4}(X_1+iY_1)\left(\prod_{k=1}^{L-1} Z_k\right)(X_L-iY_L).
+\end{align*}
+Combining these gives
+\begin{align*}
+c_L^\dagger c_1+c_1^\dagger c_L
+=
+\frac{1}{2}\Bigl(X_LX_1+Y_LY_1\Bigr)\left(\prod_{k=1}^{L} Z_k\right).
+\end{align*}
+where the $Z_k$ product arises from the fact that $Z_k$ commutes with operators on site $L$ and anticommutes with operators on site $1$, so we have to move it across the operators on site $1$ to get it into the same form as the other term, which gives us an extra $Z_1$ in the product.
+Hence, the full tight-binding Hamiltonian becomes
+\begin{equation}
+\hat{H}
+=
+-\frac{t}{2}\sum_{i=1}^{L-1}
+\Bigl(X_iX_{i+1}+Y_iY_{i+1}\Bigr)
+-\frac{t}{2}\Bigl(X_LX_1+Y_LY_1\Bigr)\left(\prod_{k=1}^{L} Z_k\right).
+\end{equation}
+We therefore see that the fermionic Hamiltonian has been mapped entirely into a sum of Pauli strings, which can be directly measured on a quantum computer.
+
+\section{Example: VQE for the 1D Spinless Tight-Binding Model}
+
+
+
+We have developed all the necessary tools to perform a VQE calculation for a simple model, so let us just pick the model we just worked with, the 1D spinless tight-binding model. As we already defined above, the Hamiltonian for this model is given by:
+\begin{equation}
+    \hat{H} = -t \sum_{i=1}^{L-1} (c_i^\dagger c_{i+1} + c_{i+1}^\dagger c_i) - t (c_L^\dagger c_1 + c_1^\dagger c_L).
+\end{equation}
+
+In Act II, we calculated the energy dispersion $\epsilon(k)$, Green's function $G(\omega,k)$, and spectral function $A(\omega,k)$. These analytical results will be used as a benchmark for our VQE implementation. While we performed the Jordan-Wigner transformation for the spinless case above, in our actual implementation, we will use the FermionOp package from Qiskit to perform the mapping due to its convenience and efficiency. 
+
+
+
+Firstly, we want to choose our reference state to obtain a good approximation of the ground state. Now, as we are in the $N = 3$ particle number sector, obviously our $\ket{\psi_{ref}}$ should have 3 particles in it. So, let us just choose the state:
+\begin{equation}
+    \ket{\psi_{ref}} = \ket{101010}.
+\end{equation}
+This state has 3 particles in it at alternate sites and is a good starting point for our optimization. Next, we chose our ansatz (which will help us make more sense of why the trial state above works). For a system as such, a choice of ansatz is:
+\begin{equation}
+    U(\boldsymbol{\theta}) = \prod_{(i,j)} e^{-i \frac{\theta}{2} (X_iX_j + Y_iY_j)},
+\end{equation} 
+where the product is taken over all pairs of qubits $(i,j)$ that are connected by the Hamiltonian. Now, this choice of ansatz might seem abstract and also arbitrary, but it is actually a very natural choice for this system. To see this, let us consider what such an ansatz does to the reference state. The way the code is implemented, we have layers of the ansatz, so let us look at the first layer, where we take the pairs $(0,1),(2,3),(4,5)$ and apply the unitary to them. Note that we can write our reference state as:
+\begin{equation}
+    \ket{\psi_{ref}} = \ket{10}_{(0,1)} \ket{10}_{(2,3)} \ket{10}_{(4,5)},
+\end{equation}
+for the first layer of the pairs we chose. Our ansatz can also be written as a product:
+\begin{equation}
+    U(\boldsymbol{\theta}) = U_{(0,1)}(\theta) U_{(2,3)}(\theta) U_{(4,5)}(\theta),
+\end{equation}where $U_{(i,j)}(\theta) = e^{-i \frac{\theta}{2} (X_iX_j + Y_iY_j)}$. Now, let us specifically look into what happens to our state $\ket{10}_{(0,1)}$ when we apply $U_{(0,1)}(\theta)$ to it. We can write $U_{(0,1)}(\theta)$ as \footnote{Let $A = X_iX_j + Y_iY_j$. Using $X^2=Y^2=I$ and $XY=-YX=iZ$ on each site:
+\begin{equation*}
+    A^2 = 2(I - Z_iZ_j), \qquad A^3 = 4A,
+\end{equation*}
+yielding recurrences $A^{2n} = 4^{n-1}A^2$ and $A^{2n+1} = 4^n A$ for $n\geq 1$. Since $4^{n-1}(\theta/2)^{2n} = \theta^{2n}/4$ and $4^n(\theta/2)^{2n+1} = \theta^{2n+1}/2$, splitting the Taylor series of $e^{-i\frac{\theta}{2}A}$ into even and odd powers gives:
+\begin{align*}
+e^{-i\frac{\theta}{2}A}
+&= I + \frac{A^2}{4}\sum_{n=1}^\infty\frac{(-1)^n\theta^{2n}}{(2n)!}
+   - i\frac{A}{2}\sum_{n=0}^\infty\frac{(-1)^n\theta^{2n+1}}{(2n+1)!} \\
+&= I + \tfrac{1}{2}(I - Z_iZ_j)(\cos\theta-1) - \tfrac{i}{2}\sin\theta\,(X_iX_j+Y_iY_j).
+\end{align*}
+On the subspace $\mathrm{span}\{|01\rangle,|10\rangle\}$ where $Z_iZ_j=-I$, this reduces to:
+\begin{equation*}
+    U_{(i,j)}(\theta) = \cos\theta\, I - i\sin\theta\,\tfrac{X_iX_j+Y_iY_j}{2}.
+\end{equation*}}:
+\begin{equation}
+U_{(0,1)}(\theta) = \cos\theta\, I - i\sin\theta\,\frac{X_0X_1+Y_0Y_1}{2}.
+\end{equation}
+
+Now, we can apply this unitary to our state $\ket{10}_{(0,1)}$:
+\begin{align*}
+U_{(0,1)}(\theta) \ket{10}_{(0,1)} &= \cos\theta \ket{10}_{(0,1)} - i \sin\theta \frac{(X_0X_1 + Y_0Y_1)}{2} \ket{10}_{(0,1)} \\
+&= \cos\theta \ket{10}_{(0,1)} - i \sin\theta \ket{01}_{(0,1)}.
+\end{align*}
+
+Thus, we have created a superposition of the state $\ket{10}_{(0,1)}$ and $\ket{01}_{(0,1)}$. Now if we look at the entire state after applying the first layer of the ansatz (for simplicity we will use $a = \cos\theta$ and $b = -i \sin\theta$):
+\begin{equation}
+    U(\boldsymbol{\theta}) \ket{\psi_{ref}} = (a \ket{10}_{(0,1)} + b \ket{01}_{(0,1)}) (a \ket{10}_{(2,3)} + b \ket{01}_{(2,3)}) (a \ket{10}_{(4,5)} + b \ket{01}_{(4,5)}) \cdots,
+\end{equation}
+
+So, after the first layer of the ansatz, we have several superpositions of states with varying particle configurations. For instance, we have the state $$\ket{10}_{(0,1)} \ket{10}_{(2,3)} \ket{10}_{(4,5)}$$ with amplitude $a^3$, the state $$\ket{01}_{(0,1)} \ket{10}_{(2,3)} \ket{10}_{(4,5)}$$ with amplitude $a^2 b$, and so on. However, the particles are still confined to only two sites in each pair, and thus each pair is independent of the others. Now, if we apply the second layer with the pairs $(1,2),(3,4),(5,0)$, the particles can hop to the next site, and there is no pairwise independence anymore. Thus, we have successfully created a fully entangled state with this ansatz. This helps our optimization explore the entire Hilbert space of the system as we add layers, thereby finding the optimal state that minimizes the energy. Note that this ansatz conserves particle number, so we are only exploring the subspace of the Hilbert space with 3 particles, which is exactly what we want to do for this problem. So, for this ansatz and the system, as long as our reference state has the correct particle number, we are guaranteed to find the optimal state that minimizes the energy! 
+
+
+
+Now, our next step is to use this reference state and ansatz to prepare the trial state on the quantum computer. This is done by preparing the reference state with $ X$ gates, then using layers of the ansatz implemented with Qiskit's built-in \emph{XXPlusYYGate} class, as shown in Figure \ref{fig:TBcircuit}. After this step, the matrix element $\bra{\psi(\boldsymbol{\theta})} \hat{H} \ket{\psi(\boldsymbol{\theta})}$ is calculated using earlier discussed techniques. Then, VQE is again implemented, but for reference states with $N -1 = 2$ and $N + 1 = 4$ particles to calculate, and then VQD is implemented to calculate the next excited states using the VQE results for these additional/removed particle number sectors.
+
+
+
+Classical optimization is performed using the COBYLA optimizer from the SciPy library \cite{2020SciPy-NMeth}, a gradient-free method that is more efficient than the simple optimizer described earlier in the chapter. Finally, this entire process gives us the approximate ground- and excited-state energies, as well as the associated states, which can then be used to calculate the Green's function and spectral function for this model.
+
+\begin{figure}[h]
+\centering
+\begin{quantikz}[row sep=0.35cm, column sep=0.6cm]
+\lstick{$|0\rangle$} & \gate{X} & \gate[wires=2]{U_{01}(\theta_{01})} & \qw & \qw & \ldots \\
+\lstick{$|0\rangle$} & \qw      & \qw                                  & \qw & \gate[wires=2]{U_{12}(\theta_{12})} & \ldots \\
+\lstick{$|0\rangle$} & \gate{X} & \gate[wires=2]{U_{23}(\theta_{23})} & \qw & \qw & \ldots \\
+\lstick{$|0\rangle$} & \qw      & \qw                                  & \qw & \gate[wires=2]{U_{34}(\theta_{34})} & \ldots \\
+\lstick{$|0\rangle$} & \gate{X} & \gate[wires=2]{U_{45}(\theta_{45})} & \qw & \qw & \ldots \\
+\lstick{$|0\rangle$} & \qw      & \qw                                  & \qw & \qw & \ldots
+\end{quantikz}
+\caption[Quantum Circuit Implementation of $\ket{\psi_{\text{trial}}}.$ ]{Quantum Circuit Implementation of $\ket{\psi_{\text{trial}}}. U_{(5,0)}$ is not shown due to the circuit layout but is implemented in the code.}
+\label{fig:TBcircuit}
+\end{figure}
+
+\subsection{Results}
+
+The results of the VQE implementation for the 1D spinless tight-binding model are shown in Figure \ref{fig:optconvergence}, Figure \ref{fig:spectral_function}, and Figure \ref{fig:GF_convergence_vs_K}. 
+
+
+
+Figure \ref{fig:optconvergence} shows that the convergence is slightly noisier than the purely classical optimization we performed earlier, and this is mostly due to the statistical error in the estimation of the energy for a quantum simulation. However, we still see convergence to the exact ground-state energy $E_0$ around the 500th iteration, so this is a good sign that our VQE implementation is working correctly.
+
+Figure \ref{fig:spectral_function} compares the spectral function obtained from our VQE implementation to the analytical spectral function, and we actually see that it fully overlaps, suggesting that our VQE implementation is giving us a very good approximation of the Green's function and thus the spectral function as well. While we have discussed the spectral function in detail previously (and will continue to do so), its use here is to check the accuracy of our VQE implementation, which it shows to be highly accurate. Finally, Figure \ref{fig:GF_convergence_vs_K} shows the convergence of the Green's function with respect to the number of excited states $K$ approximated, and we can see that convergence is achieved around $K =  5$ even though there are $15$ excited energies in this system. This is perhaps because the higher excited states make very small contributions to the Green's function for this model, so we can achieve convergence with fewer excited states. Going forward, this will significantly reduce the computational cost of our VQE implementation for larger systems, so we can focus on approximating the lower-lying excited states. 
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{missing-assets/TB_VQE_convergence_zoom.pdf}
+    \caption[Convergence of the VQE optimization.]{Convergence of the VQE optimization. The energy $E(\boldsymbol{\theta})$ is plotted against the iteration number of the optimization process. The dashed line represents the exact ground state energy $E_0$.}
+    \label{fig:optconvergence}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\textwidth]{missing-assets/Akw_cuts.pdf}
+    \caption[Spectral function obtained from the VQE optimization.]{Spectral function obtained from the VQE optimization. The spectral function $A(\omega,k)$ is plotted against the frequency $\omega$ for 6 different momentum values $k$. }
+    \label{fig:spectral_function}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{missing-assets/GF_convergence_vs_K.pdf}
+    \caption[Convergence of the Green's function obtained from the VQE optimization.]{Convergence of the Green's function obtained from the VQE optimization. The error $|G_{\mathrm{VQE}} - G_{\mathrm{ED}}|$ is plotted against the number of excited states $K$.}
+    \label{fig:GF_convergence_vs_K}
+\end{figure}
+
+
+
+\section{Summary}
+
+We have discussed in detail the workings of the VQE algorithm, using an example to help build intuition for its different steps. This chapter also deepens our understanding of how quantum computers calculate observables, such as expectation values, and how we can parameterize this calculation to perform optimization using classical numerical techniques. We also discussed an extension of the VQE algorithm, known as variational quantum deflation, which allows us to calculate excited-state energies that we require for our Green's function calculation. Another important computational step we perform is converting our fermionic system into a qubit system that the quantum computer can understand. Thus, we used the Jordan-Wigner transformation to perform this mapping. Finally, we implemented the VQE algorithm for a 1D spinless tight-binding model and obtained very good approximations to the Green's function. 
+
+\end{document}

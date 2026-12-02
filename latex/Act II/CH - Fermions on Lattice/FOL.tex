@@ -1,0 +1,233 @@
+\documentclass[../../thesis.tex]{subfiles}   
+
+\begin{document}
+
+\chapter{Fermions on a Lattice}
+
+Now that we have developed second quantization, let's first take a step into lattices and see how we can describe fermions on a lattice. Before we get into details about specific models, we will first discuss the general framework of lattices and how we can describe fermions on them. While the tight-binding model in second quantization is standard in many textbooks, we first take a more physical approach, similar to Simon's in his book \emph{The Oxford Solid State Basics} \cite{simon2013oxford}. While Simon does not use second quantization, it is relatively straightforward to translate the physical picture into second quantization, and we will do so as we go along. 
+
+
+\section{What are Lattices?}
+
+\begin{figure}[H]
+    \centering
+
+    \includegraphics[width=0.5\textwidth]{Act II/CH - Fermions on Lattice/Figures/Lattice3Dgeneral.pdf}
+    \caption{A 3D Lattice}
+        \label{fig:3dLattice}
+\end{figure}
+
+Figure \ref{fig:3dLattice} shows a general 3D lattice. We can quickly see that the lattice is made of points, and there seems to be a certain periodicity to the arrangement of these points. In fact, qualitatively, we think of a lattice as a collection of points that look the same in orientation and arrangement from any point. Now, this does not mean that the lattice has to look like a basic cubic lattice shown in Figure \ref{fig:3dLattice}. For instance, if we look at figure \ref{fig:LatticeExample}, we can see a triangular structure and a honeycomb structure. Now, at any point in the triangular lattice, if you look around, you see the same arrangement. To your left and right, you see two points, and there are two points above and below you at a $60^\circ$ angle. However, in the honeycomb lattice, if you look at the red point, you have two points at an angle on the left and right, and a point below you, but no point above you. If you look at the blue point, you see two points at different angles on the left and right, and no point below you, but a point above you. Now, this does not adhere to our definition of a lattice, since the red and blue points are not equivalent. However, if we look at the honeycomb lattice as a whole, we can see that it is made of two interpenetrating triangular lattices, so we can think of it as a triangular lattice with a two-point basis: the red points and the blue points. 
+\begin{figure}
+    \centering
+   
+    \includegraphics[width=0.7\textwidth]{Act II/CH - Fermions on Lattice/Figures/LatticeExample.pdf}
+    \caption{Examples of Lattices}
+     \label{fig:LatticeExample}
+\end{figure}
+
+
+Is it the case that we make all non-lattices a lattice using a basis? No, and we can see this is clearly in figure \ref{fig:NonLatticeExample}. Here, it is just a square lattice with a point missing. Now, there is no way to make this a lattice, since the point that is missing is not equivalent to any other point in the lattice. Thus, this is an example of a non-lattice. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{Act II/CH - Fermions on Lattice/Figures/notlattice.pdf}
+    \caption{Examples of Non-Lattices}
+      \label{fig:NonLatticeExample}
+\end{figure}
+
+
+These are all important concepts to understand, since solids are made of atoms, which are arranged in a lattice structure. However, it is important to note that in this thesis, we will work only with 1D lattices due to their computational feasibility. Additionally, in many models to come,, we will also be adding a periodic boundary condition, which means the lattice effectively forms a ring or a chain. Both of these are shown in figure \ref{fig:1Dlattice}. Such an approximation allows us to work in momentum space, which can provide additional insights into the system's physics.
+
+
+\begin{figure}[H]
+    \centering
+   
+    \includegraphics[width=0.8\textwidth]{Act II/CH - Fermions on Lattice/Figures/1DLattice.pdf}
+    \caption{Examples of 1D Lattices}
+     \label{fig:1Dlattice}
+\end{figure}
+
+Now, we want to introduce fermions to our lattice, which we most commonly think of as electrons. Even as we deal with a quantum mechanical system, we can still think of the electrons as localized around the atoms, and they can move around the lattice by hopping from one atom to another. Each atom also has orbitals, and electrons can occupy them and hop from one orbital to another. When working with lattice models, we often ignore the orbital degree of freedom and consider only one orbital per site, which is a good approximation for many systems. 
+
+
+
+
+\section{Tight-Binding Model}
+
+One way to introduce the tight-binding model is through its Hamiltonian, but the problem is more interesting if we develop it the other way around. That is, we first describe the physical system, and with the tools we have developed, we can now formalize it as a Hamiltonian.
+
+
+We first imagine a solid made of a large number of atoms. Each atom has a nucleus and some electrons. The electrons are bound to the nucleus by the Coulomb force, and they can only move around the nucleus in discrete energy levels. We think of these energy levels as orbitals, and we can understand them through the quantum mechanics of a single atom. Now, a single atom can have many orbitals, such as \(\phi_{1s}\), \(\phi_{2s}\), \(\phi_{2p_x}\), \(\phi_{2p_y}\), \(\phi_{2p_z}\), etc. These orbitals are localized around the nucleus, and they have different energies.
+
+
+Now, the electrons too are mostly localized around the nucleus, and they can only occupy these orbitals. However, the key words here are ``mostly localized'' --- there is a small probability that the electrons can hop from one orbital to a neighboring orbital. This hopping itself is what we are interested in. The energetic scale associated with this process is known as the hopping amplitude.
+
+
+Our next step is to discretize this problem into a lattice. We can think of the lattice as a grid of points, where each point represents an atom. The orbitals are then represented as states on these points. For example, if we have a 1D lattice, we can label the points by \(i\). Each point can have multiple orbitals, but for simplicity, we will only consider one orbital per point throughout this thesis. This means that each point can either be occupied by an electron or not. At this point, we are not yet considering electron spin for simplicity and are looking only at occupation.
+
+
+The hopping amplitude can be represented as a matrix element between these states. For example, if we have two points \(i\) and \(j\), the hopping amplitude from point \(j\) to point \(i\) can be represented as \(t_{ij}\). This means that if there is an electron at point \(j\), it can hop to point \(i\) with amplitude \(t_{ij}\). This is exactly what we discussed in Chapter 2. We discussed that we can write the general Hamiltonian in second quantization as
+\begin{equation}
+    \hat{H} = \sum_{ij} t_{ij} c_i^\dagger c_j + \frac{1}{2}\sum_{ijkl} V_{ijkl} c_i^\dagger c_j^\dagger c_k c_l.
+\end{equation}
+Here, we do not actually have any interaction between the electrons, and the second term would be dealing with just that. So we can simply ignore the second term and be left with the first term. We also assume that the hopping amplitude is non-zero only for nearest neighbors; that is, we only account for nearest-neighbor hopping. This means that we can write the Hamiltonian as
+\begin{equation}
+    \hat{H} = -t \sum_{i,j \ \text{neighbors}} c_i^\dagger c_j.
+\end{equation}
+Note that we have removed the subscript on \(t\) because we are assuming that the hopping amplitude is the same for all nearest neighbors, which is true for a uniform lattice.
+
+However, this is not complete yet. A key property of any Hamiltonian is that it must be Hermitian. To make this explicit while summing over each nearest-neighbor (this is now denoted by $\langle i,j \rangle$) bond only once, we add the Hermitian conjugate term:
+\begin{equation}
+    \hat{H} = -t \sum_{\langle i,j \rangle} \left(c_i^\dagger c_j + c_j^\dagger c_i\right).
+\end{equation}
+Before moving on, let us check whether the Hamiltonian's action aligns with our physical intuition. Let us imagine a system with 2 sites, with an electron at site 1. Recall that we can represent this state as
+\begin{equation}
+    \lvert \psi \rangle = \lvert 10 \rangle = c_1^\dagger \lvert 00 \rangle.
+\end{equation}
+We can apply the Hamiltonian to this state:
+\begin{equation}
+    \hat{H}\lvert \psi \rangle = -t(c_1^\dagger c_2 + c_2^\dagger c_1)\lvert 10\rangle.
+\end{equation}
+then, we can evaluate this expression term by term. The first term is
+\begin{equation}
+    -t c_1^\dagger c_2 \lvert 10\rangle = -t c_1^\dagger c_2 c_1^\dagger \lvert 00\rangle.
+\end{equation}
+Now, we use the anticommutation relation:
+\begin{equation}
+    c_2 c_1^\dagger = -c_1^\dagger c_2,
+\end{equation}
+since \(\delta_{12}=0\). Substituting this back,
+\begin{equation}
+    -t c_1^\dagger c_2 \lvert 10\rangle = t c_1^\dagger c_1^\dagger c_2 \lvert 00\rangle = 0,
+\end{equation}
+because $c_2|0 0\rangle = 0$. The second term here gives
+\begin{equation}
+    -t c_2^\dagger c_1 \lvert 10\rangle = -t c_2^\dagger c_1 c_1^\dagger \lvert 00\rangle.
+\end{equation}
+Using
+\begin{equation}
+    c_1 c_1^\dagger = 1 - c_1^\dagger c_1,
+\end{equation}
+we get
+\begin{equation}
+    -t c_2^\dagger c_1 \lvert 10\rangle
+    =
+    -t c_2^\dagger (1-c_1^\dagger c_1)\lvert 00\rangle
+    =
+    -t c_2^\dagger \lvert 00\rangle
+    =
+    -t \lvert 01\rangle.
+\end{equation}
+We combine the two terms to obtain
+\begin{equation}
+    \hat{H}\lvert \psi \rangle = -t\lvert 01\rangle.
+\end{equation}
+This result is exactly what we expected. We have an electron at site 1, and when we apply the Hamiltonian, we get an electron at site 2 with amplitude \(-t\). This means the electron has hopped from site 1 to site 2, which is exactly what we wanted to describe with our Hamiltonian.
+
+
+
+If we want to consider the spin of the electrons, we simply need to add a spin index to our creation and annihilation operators:
+\begin{equation}
+    \hat{H} = -t \sum_{\langle i,j \rangle,\sigma}\left(c_{i\sigma}^\dagger c_{j\sigma}+c_{j\sigma}^\dagger c_{i\sigma}\right),
+\end{equation}
+where \(\sigma\in\{\uparrow,\downarrow\}\).
+
+\section{The Tight-Binding Solution}
+
+One nice feature of the tight-binding model is that it can be solved exactly in momentum space. So, we begin with the Hamiltonian,
+\begin{equation}\label{Htight}
+    \hat{H} = -t \sum_{i,\sigma}\left(c_{i\sigma}^\dagger c_{i+1,\sigma}+c_{i+1,\sigma}^\dagger c_{i\sigma}\right).
+\end{equation}
+While it is viable to directly diagonalize the Hamiltonian above, it is easier to work in momentum space (\(k\)-space). The Fourier transformation to \(k\)-space is given by
+\begin{equation}\label{Cfourier}
+    \boxed{c_{i\sigma} = \frac{1}{\sqrt{N}}\sum_k e^{ikR_i}c_{k\sigma},}
+\end{equation}
+where \(N\) is the number of lattice sites, \(R_i\) is the position of site \(i\), and \(k\) is the wavevector.
+
+The inverse transformation is given by
+\begin{equation}\label{Cinfourier}
+   \boxed{c_{k\sigma} = \frac{1}{\sqrt{N}}\sum_i e^{-ikR_i}c_{i\sigma}.}
+\end{equation}
+Now, the two terms in the Hamiltonian (\ref{Htight}) are Hermitian conjugates of each other, so it suffices to transform one of them and then take the Hermitian conjugate to obtain the other. We start by transforming the first term:
+\begin{align*}
+    \sum_{i,\sigma} c_{i\sigma}^\dagger c_{i+1,\sigma}
+    &=
+    \sum_{i,\sigma}
+    \left(
+    \frac{1}{\sqrt{N}}\sum_{k'} e^{-ik'R_i}c_{k'\sigma}^\dagger
+    \right)
+    \left(
+    \frac{1}{\sqrt{N}}\sum_k e^{ikR_{i+1}}c_{k\sigma}
+    \right) \\
+    &=
+    \frac{1}{N}\sum_{i,\sigma}\sum_{k,k'}
+    e^{i(kR_{i+1}-k'R_i)}
+    c_{k'\sigma}^\dagger c_{k\sigma} \\
+    &=
+    \frac{1}{N}\sum_{\sigma}\sum_{k,k'}
+    c_{k'\sigma}^\dagger c_{k\sigma}
+    e^{ika}
+    \left(\sum_i e^{i(k-k')R_i}\right).
+\end{align*}
+Now, the term in parentheses is \(N\delta_{k,k'}\), since the sum over lattice sites is non-zero only when \(k=k'\). Thus,
+\begin{equation*}
+    \sum_{i,\sigma} c_{i\sigma}^\dagger c_{i+1,\sigma}
+    =
+    \sum_{\sigma}\sum_k c_{k\sigma}^\dagger c_{k\sigma}e^{ika}.
+\end{equation*}
+Taking the Hermitian conjugate gives
+\begin{equation*}
+    \sum_{i,\sigma} c_{i+1,\sigma}^\dagger c_{i\sigma}
+    =
+    \sum_{\sigma}\sum_k c_{k\sigma}^\dagger c_{k\sigma}e^{-ika}.
+\end{equation*}
+Substituting both back into (\ref{Htight}),
+\begin{equation*}
+    \hat{H}
+    =
+    -t\sum_{\sigma}\sum_k
+    c_{k\sigma}^\dagger c_{k\sigma}(e^{ika}+e^{-ika})
+    =
+    \sum_{\sigma}\sum_k
+    c_{k\sigma}^\dagger c_{k\sigma}(-2t\cos ka).
+\end{equation*}
+We can define
+\begin{equation}
+    \epsilon(k) = -2t\cos(ka)
+\end{equation}
+as the dispersion relation for the tight-binding model, so that our final Hamiltonian in \(k\)-space is
+\begin{equation} \label{SolTB}
+    \boxed{\hat{H} = \sum_{k,\sigma}\epsilon(k)c_{k\sigma}^\dagger c_{k\sigma}.}
+\end{equation}
+Equation (\ref{SolTB}) solves the tight-binding model, and we can read off the energy eigenvalues and eigenstates directly from it. In this form, the Hamiltonian is diagonal in the occupation-number basis, meaning each momentum mode $(k,\sigma)$ is independent. As a result, solving the many-body problem reduces to specifying which momentum states are occupied.
+
+This is shown in Fig.~\ref{fig:tb_dispersion}. The dispersion relation $\epsilon(k)$ is plotted in Fig.~\ref{fig:tb_dispersion}, where the shaded region indicates the states with energy below the Fermi energy $\epsilon_F$. At zero temperature, these states are filled, forming the Fermi sea. The corresponding occupation function $n(k)$ is shown in Fig.~\ref{fig:tb_dispersion}, where it is equal to $1$ for $|k| \le k_F$ and $0$ otherwise.
+
+Thus, the many-body eigenstates are obtained by filling momentum modes, and the total energy is given by
+\begin{equation}
+E = \sum_{k,\sigma} \epsilon(k)\, n_{k\sigma}.
+\end{equation}
+
+\begin{figure}[h]
+    \centering
+    
+    \begin{subfigure}{0.7\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{missing-assets/tb_dispersion.pdf}
+        \label{fig:tb_dispersion}
+    \end{subfigure}
+    
+    \vspace{0.5em}
+    
+    \begin{subfigure}{0.7\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{missing-assets/tb_nk.pdf}
+        \label{fig:tb_nk}
+    \end{subfigure}
+    
+    \caption[Tight-Binding Dispersion Relation and Momentum Occupation Plots]{Top: Tight-binding dispersion relation $\epsilon(k) = -2t\cos(ka)$.The shaded region indicates the occupied states up to the Fermi energy $\epsilon_F$ at half filling. Bottom: Corresponding momentum occupation $n(k)$, which takes the form of a step function, equal to $1$ for $|k| \le k_F$ and $0$ otherwise.}
+    \label{fig:tb_dispersion}
+\end{figure}
+
+\end{document}

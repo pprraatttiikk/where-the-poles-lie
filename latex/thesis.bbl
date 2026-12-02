@@ -1,0 +1,233 @@
+\begin{thebibliography}{10}
+
+\bibitem{Peruzzo_2014}
+Alberto Peruzzo, Jarrod McClean, Peter Shadbolt, Man-Hong Yung, Xiao-Qi Zhou, Peter~J. Love, Alán Aspuru-Guzik, and Jeremy~L. O’Brien.
+\newblock A variational eigenvalue solver on a photonic quantum processor.
+\newblock {\em Nature Communications}, 5(1), July 2014.
+
+\bibitem{planck1901distribution}
+Max Planck.
+\newblock On the law of distribution of energy in the normal spectrum.
+\newblock {\em Annalen der Physik}, 4:553--563, 1901.
+
+\bibitem{babbage}
+{Computer History Museum}.
+\newblock Babbage engine: The engines.
+\newblock \url{https://www.computerhistory.org/babbage/engines/}, n.d.
+\newblock Accessed April 21, 2026.
+
+\bibitem{schrocat}
+Erwin Schr{\"o}dinger.
+\newblock Die gegenw{\"a}rtige situation in der quantenmechanik.
+\newblock {\em Naturwissenschaften}, 23:807--812, 1935.
+
+\bibitem{shor}
+P.W. Shor.
+\newblock Algorithms for quantum computation: discrete logarithms and factoring.
+\newblock In {\em Proceedings 35th Annual Symposium on Foundations of Computer Science}, pages 124--134, Nov 1994.
+
+\bibitem{grover}
+Lov~K. Grover.
+\newblock A fast quantum mechanical algorithm for database search, 1996.
+
+\bibitem{feynman}
+John Preskill.
+\newblock Quantum computing 40 years later, 2023.
+
+\bibitem{tjmodel}
+Jozef Spalek.
+\newblock t-j model then and now: A personal perspective from the pioneering times, 2007.
+
+\bibitem{ARPES}
+Andrea Damascelli, Zahid Hussain, and Zhi-Xun Shen.
+\newblock Angle-resolved photoemission studies of the cuprate superconductors.
+\newblock {\em Reviews of Modern Physics}, 75(2):473–541, April 2003.
+
+\bibitem{STM}
+G.~Binnig and H.~Rohrer.
+\newblock Scanning tunneling microscopy.
+\newblock {\em Surface Science}, 126(1):236--244, 1983.
+
+\bibitem{Higgott_2019}
+Oscar Higgott, Daochen Wang, and Stephen Brierley.
+\newblock Variational quantum computation of excited states.
+\newblock {\em Quantum}, 3:156, 2019.
+
+\bibitem{SSVQE2019}
+Ken~M. Nakanishi, Kosuke Mitarai, and Keisuke Fujii.
+\newblock Subspace-search variational quantum eigensolver for excited states.
+\newblock {\em Phys. Rev. Res.}, 1:033062, Oct 2019.
+
+\bibitem{Park2024hamiltonian}
+Chae-Yeun Park and Nathan Killoran.
+\newblock Hamiltonian variational ansatz without barren plateaus.
+\newblock {\em {Quantum}}, 8:1239, February 2024.
+
+\bibitem{hubbard1}
+Stasja Stanisic, Jan~Lukas Bosse, Filippo~Maria Gambetta, Raul~A. Santos, Wojciech Mruczkiewicz, Thomas~E. O’Brien, Eric Ostby, and Ashley Montanaro.
+\newblock Observing ground-state properties of the fermi-hubbard model using a scalable algorithm on a quantum computer.
+\newblock {\em Nature Communications}, 13(1), October 2022.
+
+\bibitem{hubbard2}
+Gaurav Gyawali and Michael~J. Lawler.
+\newblock Adaptive variational preparation of the fermi-hubbard eigenstates.
+\newblock {\em Physical Review A}, 105(1), January 2022.
+
+\bibitem{hubbard3}
+Shaohui Yao and Wenyu Wang.
+\newblock Eigenstate solutions of the fermi-hubbard model via symmetry-enhanced variational quantum eigensolver, 2025.
+
+\bibitem{Endo_2020}
+Suguru Endo, Iori Kurata, and Yuya~O. Nakagawa.
+\newblock Calculation of the green’s function on near-term quantum computers.
+\newblock {\em Physical Review Research}, 2(3), August 2020.
+
+\bibitem{powers2022exploringfinitetemperatureproperties}
+Connor Powers, Lindsay~Bassman Oftelie, Daan Camps, and Wibe~A. de~Jong.
+\newblock Exploring finite temperature properties of materials with quantum computers, 2022.
+
+\bibitem{PhysRevA.111.052619}
+Tatiana~A. Bespalova, Karlo Deli\ifmmode~\acute{c}\else \'{c}\fi{}, Guido Pupillo, Francesco Tacchino, and Ivano Tavernelli.
+\newblock Simulating the fermi-hubbard model with long-range hopping on a quantum computer.
+\newblock {\em Phys. Rev. A}, 111:052619, May 2025.
+
+\bibitem{needham2021visual}
+Tristan Needham.
+\newblock {\em Visual Differential Geometry and Forms: A Mathematical Drama in Five Acts}.
+\newblock Princeton University Press, Princeton, NJ, 2021.
+
+\bibitem{fetter1971quantum}
+Alexander~L. Fetter and John~Dirk Walecka.
+\newblock {\em Quantum Theory of Many Particle Systems}.
+\newblock McGraw-Hill, New York, 1971.
+
+\bibitem{Griffiths_2018}
+David~J. Griffiths and Darrell~F. Schroeter.
+\newblock {\em Introduction to Quantum Mechanics}.
+\newblock Cambridge University Press, 3 edition, 2018.
+
+\bibitem{simon2013oxford}
+Steven~H. Simon.
+\newblock {\em The Oxford Solid State Basics}.
+\newblock Oxford University Press, Oxford, 2013.
+
+\bibitem{hubbard1963electron}
+John Hubbard.
+\newblock Electron correlations in narrow energy bands.
+\newblock {\em Proceedings of the Royal Society of London. Series A, Mathematical and Physical Sciences}, 276(1365):238--257, 1963.
+
+\bibitem{gutzwiller1963effect}
+Martin~C. Gutzwiller.
+\newblock Effect of correlation on the ferromagnetism of transition metals.
+\newblock {\em Physical Review Letters}, 10(5):159--162, 1963.
+
+\bibitem{kanamori1963electron}
+Junjiro Kanamori.
+\newblock Electron correlation and ferromagnetism of transition metals.
+\newblock {\em Progress of Theoretical Physics}, 30(3):275--289, 1963.
+
+\bibitem{fazekas2008electron}
+Patrik Fazekas.
+\newblock {\em Lecture Notes on Electron Correlation and Magnetism}.
+\newblock World Scientific, Singapore, 2008.
+
+\bibitem{spalek2007tjmodelnowpersonal}
+Jozef Spalek.
+\newblock t-j model then and now: A personal perspective from the pioneering times, 2007.
+
+\bibitem{Bravyi_2011}
+Sergey Bravyi, David~P. DiVincenzo, and Daniel Loss.
+\newblock Schrieffer–wolff transformation for quantum many-body systems.
+\newblock {\em Annals of Physics}, 326(10):2793–2826, October 2011.
+
+\bibitem{Eckle2019}
+Hans-Peter Eckle.
+\newblock {\em Models of Quantum Matter: A First Course on Integrability and the Bethe Ansatz}.
+\newblock Oxford University Press, Oxford, 2019.
+
+\bibitem{Rickayzen1980}
+G.~Rickayzen.
+\newblock {\em Green's Functions and Condensed Matter}.
+\newblock Dover Publications, 2013.
+
+\bibitem{Phillips2012}
+Philip Phillips.
+\newblock {\em Advanced Solid State Physics}.
+\newblock Cambridge University Press, Cambridge, 2nd edition, 2012.
+
+\bibitem{stanford_arpes}
+{Stanford Institute for Materials and Energy Sciences}.
+\newblock Angle-resolved photoemission spectroscopy.
+\newblock \url{https://arpes.stanford.edu/research/tool-development/angle-resolved-photoemission-spectroscopy}, n.d.
+\newblock Accessed: 2026-04-29.
+
+\bibitem{arfken_weber_rayleigh_ritz_1985}
+George~B. Arfken and Hans~J. Weber.
+\newblock {\em Rayleigh--Ritz Variational Technique}, pages 957--961.
+\newblock Academic Press, 3 edition, 1985.
+
+\bibitem{Franklin_2013}
+Joel Franklin.
+\newblock {\em Minimization}, pages 298--322.
+\newblock Cambridge University Press, Cambridge, 2013.
+
+\bibitem{QiskitCommunity2017}
+{Qiskit Community}.
+\newblock Qiskit: {{An}} open-source framework for quantum computing, March 2017.
+
+\bibitem{TILLY20221}
+Jules Tilly, Hongxiang Chen, Shuxiang Cao, Dario Picozzi, Kanav Setia, Ying Li, Edward Grant, Leonard Wossnig, Ivan Rungger, George~H. Booth, and Jonathan Tennyson.
+\newblock The variational quantum eigensolver: A review of methods and best practices.
+\newblock {\em Physics Reports}, 986:1--128, 2022.
+\newblock The Variational Quantum Eigensolver: a review of methods and best practices.
+
+\bibitem{McClean_2016}
+Jarrod~R McClean, Jonathan Romero, Ryan Babbush, and Alan Aspuru-Guzik.
+\newblock The theory of variational hybrid quantum-classical algorithms.
+\newblock {\em New Journal of Physics}, 18(2):023023, feb 2016.
+
+\bibitem{Anderson_Seppalainen_Valko_2018}
+David~F. Anderson, Timo~O. Sepp{\"a}l{\"a}inen, and Benedek Valk{\'o}.
+\newblock {\em Introduction to Probability}.
+\newblock Cambridge University Press, Cambridge, 2018.
+
+\bibitem{BRAVYI2002210}
+Sergey~B. Bravyi and Alexei~Yu. Kitaev.
+\newblock Fermionic quantum computation.
+\newblock {\em Annals of Physics}, 298(1):210--226, 2002.
+
+\bibitem{2020SciPy-NMeth}
+Pauli Virtanen, Ralf Gommers, Travis~E. Oliphant, Matt Haberland, Tyler Reddy, David Cournapeau, Evgeni Burovski, Pearu Peterson, Warren Weckesser, Jonathan Bright, St{\'e}fan~J. {van der Walt}, Matthew Brett, Joshua Wilson, K.~Jarrod Millman, Nikolay Mayorov, Andrew R.~J. Nelson, Eric Jones, Robert Kern, Eric Larson, C~J Carey, {\.I}lhan Polat, Yu~Feng, Eric~W. Moore, Jake {VanderPlas}, Denis Laxalde, Josef Perktold, Robert Cimrman, Ian Henriksen, E.~A. Quintero, Charles~R. Harris, Anne~M. Archibald, Ant{\^o}nio~H. Ribeiro, Fabian Pedregosa, Paul {van Mulbregt}, and {SciPy 1.0 Contributors}.
+\newblock {{SciPy} 1.0: Fundamental Algorithms for Scientific Computing in Python}.
+\newblock {\em Nature Methods}, 17:261--272, 2020.
+
+\bibitem{Wecker_2015}
+Dave Wecker, Matthew~B. Hastings, and Matthias Troyer.
+\newblock Progress towards practical quantum variational algorithms.
+\newblock {\em Physical Review A}, 92(4), October 2015.
+
+\bibitem{Ding2024groundexcitedstates}
+Lexin Ding, Cheng-Lin Hong, and Christian Schilling.
+\newblock Ground and {E}xcited {S}tates from {E}nsemble {V}ariational {P}rinciples.
+\newblock {\em {Quantum}}, 8:1525, November 2024.
+
+\bibitem{GOK1988}
+E.~K.~U. Gross, L.~N. Oliveira, and W.~Kohn.
+\newblock Rayleigh-ritz variational principle for ensembles of fractionally occupied states.
+\newblock {\em Phys. Rev. A}, 37:2805--2808, Apr 1988.
+
+\bibitem{hong2024refiningweightedsubspacesearchvariational}
+Cheng-Lin Hong, Luis Colmenarez, Lexin Ding, Carlos~L. Benavides-Riveros, and Christian Schilling.
+\newblock Refining the weighted subspace-search variational quantum eigensolver: compression of ans\"atze into a single pure state and optimization of weights, 2024.
+
+\bibitem{Hamming}
+Mushahid Khan and Andriy~V. Miranskyy.
+\newblock String comparison on a quantum computer using hamming distance.
+\newblock {\em CoRR}, abs/2106.16173, 2021.
+
+\bibitem{ThesisVQE}
+P~Oli.
+\newblock Thesisvqe.
+\newblock \url{https://github.com/pprraatttiikk/ThesisVQE}, 2026.
+
+\end{thebibliography}

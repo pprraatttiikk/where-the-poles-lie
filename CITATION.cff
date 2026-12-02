@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the thesis."
+title: "Where the Poles Lie: Variational Quantum Algorithms for Spectral Functions in Correlated Lattice Models"
+authors:
+  - family-names: Oli
+    given-names: Pratik Shree
+    affiliation: Reed College
+date-released: 2026-05-14
+preferred-citation:
+  type: thesis
+  title: "Where the Poles Lie: Variational Quantum Algorithms for Spectral Functions in Correlated Lattice Models"
+  authors:
+    - family-names: Oli
+      given-names: Pratik Shree
+  institution:
+    name: Reed College
+  year: 2026
+  thesis-type: "Undergraduate thesis"

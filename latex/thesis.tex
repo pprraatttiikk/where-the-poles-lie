@@ -1,0 +1,215 @@
+
+\documentclass[12pt,twoside]{reedthesis}
+
+
+\usepackage{dirtytalk}
+\usepackage{graphicx,latexsym} 
+\usepackage{amssymb,amsthm,amsmath}
+\usepackage{longtable,booktabs,setspace} 
+\usepackage{chemarr} 
+\usepackage[hyphens]{url}
+\usepackage{rotating}
+\usepackage{subfiles}
+\usepackage{natbib}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{subcaption}
+\usepackage{quantikz}
+\usepackage{float}
+\usepackage{braket}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
+\usepackage{quantikz}
+\renewcommand{\thepart}{\Roman{part}}
+\renewcommand{\partname}{Act}
+\newcommand{\up}{\uparrow}
+\newcommand{\down}{\downarrow}
+\DeclareMathOperator{\sign}{sign}
+\providecommand{\ket}[1]{\left| #1 \right\rangle}
+\providecommand{\bra}[1]{\left\langle #1 \right|}
+\providecommand{\braket}[2]{\left\langle #1 \middle| #2 \right\rangle}
+% \usepackage{times} % other fonts are available like times, bookman, charter, palatino
+\usepackage{epigraph}
+\setlength\epigraphwidth{0.6\textwidth}
+\setlength\epigraphrule{0pt}
+
+
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\lstset{style=mystyle}
+
+
+
+\makeatletter
+\newcommand{\theactepigraph}{}
+\newcommand{\actepigraph}[2]{%
+  \gdef\theactepigraph{\epigraph{#1}{#2}}%
+}
+
+\renewcommand\part[1]{%
+  \if@openright\cleardoublepage\else\clearpage\fi
+  \thispagestyle{empty}%
+  \null\vfil
+  \secdef\@part\@spart{#1}%
+}
+
+\def\@part[#1]#2{%
+    \refstepcounter{part}%
+    \addcontentsline{toc}{part}{\partname\ \thepart:\ #1}%
+    {\centering
+     \interlinepenalty \@M
+     \normalfont
+     \Huge\bfseries \partname\ \thepart\par
+     \vspace{1.5ex}
+     \huge \bfseries #2\par
+     \vspace{3em}
+     \theactepigraph\par
+    }%
+    \gdef\theactepigraph{}%
+    \vfil\newpage
+}
+
+\def\@spart#1{%
+    {\centering
+     \interlinepenalty \@M
+     \normalfont
+     \Huge\bfseries #1\par
+     \vspace{3em}
+     \theactepigraph\par
+    }%
+    \gdef\theactepigraph{}%
+    \vfil\newpage
+}
+\makeatother
+
+
+\title{Where the Poles Lie: Variational Quantum Algorithms for Spectral Functions in Correlated Lattice Models}
+\author{Pratik Shree Oli}
+% The month and year that you submit your FINAL draft TO THE LIBRARY (May or December)
+\date{May 2026}
+\division{Mathematical and Natural Sciences}
+\advisor{Darrell Schroeter}
+%If you have two advisors for some reason, you can use the following
+%\altadvisor{Your Other Advisor}
+%%% Remember to use the correct department!
+\department{Physics}
+
+\setlength{\parskip}{0pt}
+%%
+%% End Preamble
+%%
+%% The fun begins:
+\begin{document}
+
+  \maketitle
+  \frontmatter % this stuff will be roman-numbered
+  \pagestyle{empty} % this removes page numbers from the frontmatter
+
+% Acknowledgements (Acceptable American spelling) are optional
+% So are Acknowledgments (proper English spelling)
+
+% \subfile{abb.tex}
+
+
+\subfile{A1 - Prologue/Acknowledgements/acknowledgements.tex}
+\subfile{A1 - Prologue/Preface/Preface.tex}
+
+
+    
+    \tableofcontents
+
+% if you want a list of tables, optional
+    \listoftables
+% if you want a list of figures, also optional
+    \listoffigures
+
+\chapter*{Abstract}
+Strongly correlated electron systems are difficult to simulate because their many-body Hilbert spaces grow exponentially with system size. This thesis explores variational quantum algorithms as a framework for studying lattice fermion models, focusing on the Hubbard and t-J models. Using variational methods, I approximate ground and excited states in different particle-number sectors and use them to construct Green's functions through the Lehmann representation. From these Green's functions, I compute spectral functions that describe electron addition and removal processes.
+
+A central part of this work is the design of physically motivated ansatzes that preserve the structure of the underlying Hamiltonians. For the Hubbard model, I use number-conserving hopping and interaction layers. For the t-J model, I develop a constrained ansatz that enforces the no-double-occupancy condition at the circuit level. These results show how variational quantum algorithms can be extended beyond ground-state energies toward dynamical quantities relevant to strongly correlated materials.
+
+	
+  \mainmatter % here the regular arabic numbering starts
+  \pagestyle{fancyplain} % turns page numbering back on
+
+%The \introduction command is provided as a convenience.
+%if you want special chapter formatting, you'll probably want to avoid using it altogether
+
+\subfile{A1 - Prologue/Introduction/introduction.tex}
+
+% --- Act I --- %
+\actepigraph{``We must be clear that when it comes to atoms, language can be used only as in poetry."}{Niels Bohr}
+\part{The Language of Fermionic Many-Body Physics}
+\subfile{Act I/CH1 -Many-Body Hilbert Space/MBHS.tex}
+\subfile{Act I/CH2 - Fermionic Fock Space/FFS.tex}
+\subfile{Act I/CH4 - Symmetry/symm.tex}
+% --- Act II --- %
+\actepigraph{``More is Different."}{Philip W. Anderson}
+\part{Lattice Models of Correlated Electrons}
+\subfile{Act II/CH - Fermions on Lattice/FOL.tex}
+\subfile{Act II/CH - Hubbard Model/Hubb.tex}
+\subfile{Act II/CH - tJ Model/tj.tex}
+
+% --- Act III --- %
+\actepigraph{``What we observe is not nature itself, but nature exposed to our method of questioning"}{Werner Heisenberg}
+\part{The Spectral Problem}
+\subfile{Act III/Greens Function/GF.tex}
+\subfile{Act III/Lehmann/leh.tex}
+\subfile{Act III/Spectral Function/Spectral.tex}
+
+
+
+% --- Act IV --- %
+\actepigraph{``Nature isn't classical, dammit, and if you want to make a simulation of nature, you'd better make it quantum mechanical, and by golly it's a wonderful problem, because it doesn't look so easy."}{Richard P. Feynman}
+\part{Variational Quantum Algorithms}
+
+\subfile{Act IV/VQE/VQE.tex}
+\subfile{Act IV/Ansatz Design/HVA.tex}
+\subfile{Act IV/SSVQE/SSVQE.tex}
+
+
+
+
+% --- Act V --- %
+\actepigraph{``The purpose of computing is insight, not numbers"}{Richard Hamming}
+\part{Quantum Simulation of Correlated Models}
+
+
+\subfile{Act V/Result.tex/result.tex}
+\subfile{Act V/Conclusion/Conclusion.tex}
+
+
+
+
+  \backmatter 
+
+\bibliographystyle{unsrt} 
+\bibliography{thesis}
+
+
+\end{document}

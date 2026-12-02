@@ -1,0 +1,212 @@
+\documentclass[../../thesis.tex]{subfiles}   
+
+\begin{document}
+
+\chapter{t-J Model}
+
+The t-J model is a strongly correlated-electron model that describes electrons hopping on a lattice with an additional spin-exchange interaction. In this model, electron correlations are so strong that double occupancy of lattice sites is forbidden, as we would expect in the large-U limit of the Hubbard model. In this sense, the pioneer of the t-J model, Jozef Spa\l ek, described it as a ``very non-trivial model of strongly correlated fermions'' in his paper \emph{t-J model then and now: A personal perspective from the pioneering times} \cite{spalek2007tjmodelnowpersonal}. We will actually be using this very paper as a guide to introduce the t-J model and its properties. 
+
+
+
+In this model, electrons move on a lattice, subject to two competing tendencies. Firstly, electrons hop between neighboring sites, with a hopping amplitude \(t\). Secondly, neighboring spins interact through an antiferromagnetic exchange interaction of strength \(J\). These two effects are encoded in the Hamiltonian.
+
+\begin{equation}
+\hat{H}_{tJ}
+=
+-t \sum_{\langle i,j\rangle,\sigma}
+\left(
+\tilde c_{i\sigma}^\dagger \tilde c_{j\sigma}
++
+\tilde c_{j\sigma}^\dagger \tilde c_{i\sigma}
+\right)
++
+J \sum_{\langle i,j\rangle}
+\left(
+\mathbf S_i \cdot \mathbf S_j
+-\frac{1}{4} n_i n_j
+\right),
+\end{equation}
+where the operators \(\tilde c_{i\sigma}\) act in the constrained Hilbert space with no doubly occupied sites.
+
+
+
+Now, the t-J model has a few properties that make it particularly interesting. In this model, we must consider the interplay between the charge and spin degrees of freedom. In the half-filled case, where there is one electron per site, the system is driven into a Mott insulating state due to strong on-site repulsion \cite{fazekas2008electron}. Then, if the system is doped away from half-filling, its behavior changes. Empty sites, or holes, are introduced into the lattice and can move from site to site. As these holes move, they disturb the spin arrangement of the electrons around them. The system must therefore balance two competing tendencies: electrons prefer to maintain magnetic order, while the holes prefer to move freely through the lattice. This competition can lead to a variety of interesting behaviors. Depending on the electron density and interaction strength, the system may exhibit magnetic ordering, unusual conducting behavior, spatial separation into distinct regions, bound motion between holes and spins, and even tendencies toward superconductivity.
+
+
+
+For the purpose of this thesis, the t-J model is attractive not only for its rich physics but also because of the lack of literature on quantum algorithms for this model. The no-double-occupancy constraint, while reducing the Hilbert space, also makes it more challenging to design efficient quantum algorithms. Thus, the t-J model provides an ideal setting for exploring new variational quantum algorithms and Green's function methods.
+
+
+\section{Derivation of the t-J Model}
+While Jozef Spa\l ek's paper \cite{spalek2007tjmodelnowpersonal} provides a derivation of the t-J model, we will follow a more standard approach of Schrieffer--Wolff transformation \cite{Bravyi_2011} based on Chapter 8 of Hans-Peter Eckle's \emph{Models of Quantum Matter: A First Course on Integrability} \cite{Eckle2019}. Thus, for a more detailed derivation, the readers should refer to these sources.
+We begin with the Hubbard Hamiltonian
+\begin{equation}
+    \hat{H} = \hat{H}_t + \hat{H}_U,
+\end{equation}
+with
+\begin{equation}
+    \hat{H}_t = -t \sum_{\langle i,j\rangle,\sigma}
+    \left(c_{i\sigma}^\dagger c_{j\sigma} + c_{j\sigma}^\dagger c_{i\sigma}\right),
+\end{equation}
+and
+\begin{equation}
+    \hat{H}_U = U \sum_i n_{i\uparrow} n_{i\downarrow}.
+\end{equation}
+We are interested in the strong-coupling regime, as that is where the t-J model emerges. This corresponds to the limit
+\begin{equation}
+    U \gg t,
+\end{equation}
+and we are interested in the case of near half-filling, where most sites are singly occupied, and double occupancy is energetically suppressed.
+
+To isolate the low-energy processes, we can decompose the hopping term into terms that change the number of doubly occupied sites. So we have,
+\begin{equation}
+    \hat{H}_t = \hat{H}_{t,0} + \hat{H}_{t,2} + \hat{H}_{t,d+} + \hat{H}_{t,d-}
+    \equiv \hat{H}_t^{(0)} + \hat{H}_t^{(\pm)},
+\end{equation}
+where
+\begin{align}
+    \hat{H}_{t,0}
+    ={}& -t \sum_{\langle i,j\rangle,\sigma}
+    \Big[
+    (1-n_{i,\bar{\sigma}})\, c_{i\sigma}^\dagger c_{j\sigma}\, (1-n_{j,\bar{\sigma}})
+    +(1-n_{j,\bar{\sigma}})\, c_{j\sigma}^\dagger c_{i\sigma}\, (1-n_{i,\bar{\sigma}})
+    \Big],
+\end{align}
+describes hopping processes that leave the double occupancy number unchanged in the no-double-occupancy sector,
+\begin{align}
+    \hat{H}_{t,2}
+    ={}& -t \sum_{\langle i,j\rangle,\sigma}
+    \Big[
+    n_{i,\bar{\sigma}}\, c_{i\sigma}^\dagger c_{j\sigma}\, n_{j,\bar{\sigma}}
+    +n_{j,\bar{\sigma}}\, c_{j\sigma}^\dagger c_{i\sigma}\, n_{i,\bar{\sigma}}
+    \Big],
+\end{align}
+describes hopping processes that leave the double occupancy number unchanged in the double occupancy sector,
+\begin{align}
+    \hat{H}_{t,d+}
+    ={}& -t \sum_{\langle i,j\rangle,\sigma}
+    \Big[
+    n_{i,\bar{\sigma}}\, c_{i\sigma}^\dagger c_{j\sigma}\, (1-n_{j,\bar{\sigma}})
+    +n_{j,\bar{\sigma}}\, c_{j\sigma}^\dagger c_{i\sigma}\, (1-n_{i,\bar{\sigma}})
+    \Big],
+\end{align}
+creates a double occupancy, and
+\begin{align}
+    \hat{H}_{t,d-}
+    ={}& -t \sum_{\langle i,j\rangle,\sigma}
+    \Big[
+    (1-n_{i,\bar{\sigma}})\, c_{i\sigma}^\dagger c_{j\sigma}\, n_{j,\bar{\sigma}}
+    +(1-n_{j,\bar{\sigma}})\, c_{j\sigma}^\dagger c_{i\sigma}\, n_{i,\bar{\sigma}}
+    \Big],
+\end{align}
+removes a double occupancy.
+
+Now, we eliminate the hopping processes that change the double occupancy number  order by order in \(t/U\). This is accomplished by a Schrieffer--Wolff transformation
+\begin{equation}
+    \widetilde{H} = e^S \hat{H} e^{-S},
+\end{equation}
+where \(S^\dagger = -S\), yet to be determined, is anti-Hermitian. We can expand this transformation using the Baker--Campbell--Hausdorff formula as
+\begin{equation}
+    \widetilde{H}
+    = \hat{H} + [S,\hat{H}] + \frac{1}{2}[S,[S,\hat{H}]] + \cdots.
+\end{equation}
+Substituting our sum version of the Hamiltonian \(\hat{H} = \hat{H}_U + \hat{H}_t^{(0)} + \hat{H}_t^{(\pm)}\), we get
+\begin{equation}
+    \widetilde{H}
+    = \hat{H}_U + \hat{H}_t^{(0)} + \hat{H}_t^{(\pm)}
+    + [S,\hat{H}_U] + [S,\hat{H}_t^{(0)}] + [S,\hat{H}_t^{(\pm)}]
+    + \frac{1}{2}[S,[S,\hat{H}]] + \cdots.
+\end{equation}
+We now choose \(S\) so that the double occupancy changing part \(\hat{H}_t^{(\pm)}\) is cancelled to lowest order, i.e.
+\begin{equation}
+    \hat{H}_t^{(\pm)} + [S,\hat{H}_U] = 0.
+\end{equation}
+Since \(\hat{H}_{t,d+}\) raises the interaction energy by \(U\) and \(\hat{H}_{t,d-}\) lowers it by \(U\), one has
+\begin{equation}
+    [\hat{H}_{t,d\pm},\hat{H}_U] = \mp U \hat{H}_{t,d\pm}.
+\end{equation}
+This suggests the choice
+\begin{equation}
+    S = \frac{1}{U}\left(\hat{H}_{t,d+} - \hat{H}_{t,d-}\right),
+\end{equation}
+which indeed satisfies
+\begin{equation}
+    \hat{H}_t^{(\pm)} + [S,\hat{H}_U] = 0.
+\end{equation}
+Keeping terms through order \(t^2/U\), the effective Hamiltonian becomes
+\begin{equation}
+    \hat{H}_{\mathrm{eff}}
+    = \hat{H}_t^{(0)} + \hat{H}_U + \frac{1}{U}[\hat{H}_{t,d+},\hat{H}_{t,d-}] + O\!\left(\frac{t^3}{U^2}\right).
+\end{equation}
+Given our interest in the low-energy sector near half filling, where doubly occupied states are absent in the physical subspace, we have that \(\hat{H}_U\) vanishes for this sector, and among all the commutator terms, only \(\hat{H}_{t,d-}\hat{H}_{t,d+}\) contributes. This term denotes the process where a double occupancy is first created virtually and then removed. Thus, the t-J model is generated by projected hopping together with second-order virtual hopping processes.
+
+The first contribution is simply the projected hopping term
+\begin{equation}
+    \hat{H}_t^{(0)}
+    =
+    -t \sum_{\langle i,j\rangle,\sigma}
+    \Big[
+    (1-n_{i,\bar{\sigma}})\, c_{i\sigma}^\dagger c_{j\sigma}\, (1-n_{j,\bar{\sigma}})
+    +(1-n_{j,\bar{\sigma}})\, c_{j\sigma}^\dagger c_{i\sigma}\, (1-n_{i,\bar{\sigma}})
+    \Big].
+\end{equation}
+
+Now, we have to evaluate the second-order term. We note that on a nearest-neighbor bond \(\langle i,j\rangle\), a virtual hopping process contributes only when the two sites are singly occupied with opposite spins. If the spins are the same, hopping is blocked by the Pauli exclusion principle. If the spins are not the same, one electron may hop, creating an intermediate double occupancy state of energy \(U\), and a second hop returns the system to the low-energy sector. These virtual processes actually generate an antiferromagnetic exchange interaction.
+
+Thus, we can introduce the spin operators
+\begin{equation}
+    \mathbf{S}_i
+    =
+    \frac{1}{2}
+    \sum_{\alpha,\beta}
+    c_{i\alpha}^\dagger \boldsymbol{\sigma}_{\alpha\beta} c_{i\beta},
+\end{equation}
+and the count of electrons on site \(i\)
+\begin{equation}
+    n_i = n_{i\uparrow} + n_{i\downarrow},
+\end{equation}
+so that the two-site part of the commutator may be written as
+\begin{equation}
+    \frac{1}{U}[\hat{H}_{t,d+},\hat{H}_{t,d-}]
+    \;\longrightarrow\;
+    \frac{4t^2}{U}\sum_{\langle i,j\rangle}
+    \left(
+    \mathbf{S}_i \cdot \mathbf{S}_j
+    - \frac{1}{4} n_i n_j
+    \right).
+\end{equation}
+Hence, keeping only the dominant two-site contributions, the effective Hamiltonian becomes
+\begin{align}
+    \hat{H}_{tJ}
+    ={}&
+    -t \sum_{\langle i,j\rangle,\sigma}
+    \Big[
+    (1-n_{i,\bar{\sigma}})\, c_{i\sigma}^\dagger c_{j\sigma}\, (1-n_{j,\bar{\sigma}})
+    +(1-n_{j,\bar{\sigma}})\, c_{j\sigma}^\dagger c_{i\sigma}\, (1-n_{i,\bar{\sigma}})
+    \Big]
+    \nonumber\\[4pt]
+    &\quad
+    + \frac{4t^2}{U}\sum_{\langle i,j\rangle}
+    \left(
+    \mathbf{S}_i \cdot \mathbf{S}_j
+    - \frac{1}{4} n_i n_j
+    \right).
+\end{align}
+This is indeed the t-J Hamiltonian! with
+\begin{equation}
+    J = \frac{4t^2}{U}.
+\end{equation}
+Equivalently, we can denote the projected hopping term using $\tilde{c}_{i\sigma} = c_{i\sigma}(1-n_{i,\bar{\sigma}})$ and $\tilde{c}^\dagger_{i\sigma} = (1-n_{i,\bar{\sigma}})c^\dagger_{i\sigma}$, to get the more compact form
+\begin{equation}
+    \hat{H}_{tJ}
+    =
+    -t \sum_{\langle i,j\rangle,\sigma}
+    \left(\tilde{c}_{i\sigma}^\dagger \tilde{c}_{j\sigma} + \tilde{c}_{j\sigma}^\dagger \tilde{c}_{i\sigma}\right)
+    + J \sum_{\langle i,j\rangle}
+    \left(
+    \mathbf{S}_i \cdot \mathbf{S}_j
+    - \frac{1}{4} n_i n_j
+    \right).
+\end{equation}
+
+\end{document}

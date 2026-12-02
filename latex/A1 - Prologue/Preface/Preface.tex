@@ -1,0 +1,25 @@
+\documentclass[../../thesis.tex]{subfiles}   
+\begin{document}
+\chapter*{Preface}
+         \addcontentsline{toc}{chapter}{Preface}
+	\chaptermark{Preface}
+	\markboth{Preface}{Preface}
+
+\section*{Topic}
+
+This thesis grew out of my interest in the meeting point between quantum computation and strongly correlated quantum matter. What first drew me to this area was the realization that quantum circuits are not merely computational tools, but can also serve as a new language for expressing physical structure. I became especially interested in the possibility that the symmetries, conservation laws, and constraints of many-body systems could be built directly into variational quantum ansatz.
+
+That interest naturally led me from early work on basic Variational Quantum Eigensolver (VQE) \cite{Peruzzo_2014} implementations to the study of lattice models. Naturally, the focus was on the tight-binding and Hubbard models. To make the problem more interesting and novel, I then turned to the t-J model, which has a more complicated implementation due to its no-double-occupancy constraint. 
+The project therefore focuses on using variational quantum algorithms to study these models with the broader goal of understanding how circuit architecture can be made to reflect the underlying physics. Beyond approximating ground states, I am particularly interested in how these methods extend to dynamical observables such as Green’s functions and spectral properties.
+
+\section*{Intended Audience}
+
+This thesis is intended for readers with an undergraduate background in quantum mechanics and an interest in quantum computation, condensed matter theory, or many-body physics. I begin with a discussion of the many-body Hilbert space and use this to motivate the formalism of second quantization, which serves as the primary language of the thesis. As a result, the mathematical preparation required is largely contained within the first five chapters of Griffiths and Schroeter’s \textit{Introduction to Quantum Mechanics}, particularly the treatment of identical particles and operator methods. This corresponds closely to the material typically covered by the end of Quantum I at Reed College.
+
+While I introduce the essential language of quantum computation, this thesis is not intended to serve as a complete introduction to quantum computing. Rather, these tools are developed only to the extent necessary for their application to many-body lattice models.
+
+
+\section*{Structure of Thesis}
+
+The five-act structure of this thesis is a deliberate reflection of that sense of unfolding discovery. The exact descriptions of each act are given in the introduction, but the general idea is that the early acts build the language and formalism necessary to even ask the central question, while the later acts discuss the application of these formalisms and tools to the problem of computing Green’s functions and spectral functions.
+\end{document}

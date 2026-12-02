@@ -1,0 +1,152 @@
+\documentclass[../../thesis.tex]{subfiles}   
+
+\begin{document}
+
+\chapter{Results}
+
+\section{The Full Green's Function Pipeline}
+
+In the previous acts, we have built all the necessary components to compute the Green's function of our desired systems using quantum simulation. Thus, we put everything together here to show the full pipeline of computing the Green's function. The pipeline is shown in Figure~\ref{fig:pipeline}. The files and programs for this are available as a GitHub Repository \cite{ThesisVQE}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Act V/Result.tex/flowchart.pdf}
+    \caption{The full Green's function pipeline.}
+        \label{fig:pipeline}
+
+\end{figure}
+The step by step procedure is as follows:
+\begin{itemize}
+    \item Step 1: We first chose the model we want to simulate. This can be either tight-binding, Hubbard or t-J model depending on the system we want to study. Then we encode the model into a qubit Hamiltonian using Jordan-Wigner transformation. Then, we also have make the choice of the initial state. For all the models, this has to be the $N$ particle sector, and for t-J model we also have to make sure that there is no double occupancy. Then we select the appropriate ansatz for our model of choice, so either or Hubbard or t-J ansatz (the Hubbard ansatz works perfectly fine for the tight-binding model as well but the $ZZ$ gates are not necessary anymore). 
+    \item Step 2: This step, we just perform the VQE and SSVQE algorithms on the appropriate sectors to find the ground state of $N$ particle sector and the excited states of $N-1$ and $N+1$ particle sectors. So, we simply implement our algorithms we built in the previous act. Now, it is not always possible to obtain all the excited states of the $N-1$ and $N+1$ particle sectors, so we can experiment to figure out the reasonable number of amplitudes states $k$ we can obtain for each sector.
+    \item Step 3: Now, we put everything together to compute the transition amplitudes $\bra{\psi_{N-1}^i}c\ket{\psi_N^0}$ and $\bra{\psi_{N+1}^i}c^\dagger\ket{\psi_N^0}$. The nuance here is that, in this implementation we are doing this part classically, so we have to compute the transition amplitudes using the statevector simulator. This is not a problem for small systems and is much faster that doing a quantum simulation of the transition amplitudes on local hardware. However, one can simply implement this part on quantum hardware as well using the Hadamard test \cite{TILLY20221} but this won't be necessary for the scope of this thesis.
+    \item Step 4: Finally, we can compute the Green's function using the transition amplitudes and the energies of the states we obtained from VQE and SSVQE. 
+    \item Step 5: We can also compute the spectral function using the Green's function we obtained in the previous step and plot it to see the results!
+\end{itemize}
+\section{Tight-Binding Model}
+
+For the tight-binding model, the Hubbard Hamiltonian and ansatz were used with $U = 0$. The results for the Green's function and the spectral function for a 4-site tight-binding model are shown in Figure\ref{fig:tight-binding}. We observe a single sharp peak in the spectral function for each allowed momentum $k$. These peaks have identical height and are distributed symmetrically. Each peak represents the addition or removal of a single particle with momentum $k$, and the energy of these peaks corresponds to the tight-binding dispersion relation given by
+
+$$\epsilon(k) = -2t \cos(ka)$$,
+
+For instance, at $k = 0$ we see a peak at $\omega = -2t$ (here $ t =1$), at $k = \pi/2$ we see a peak at $\omega = 0$, and so on. So, this is exactly what we expect for the tight-binding model, and this serves as a sanity check for our pipeline. Additionally, our result matches is in great agreement with the exact diagonalization results other than some very small discrepancies in the peak heights which is expected due to our truncated excited state expansion of the Green's function. Overall, this shows that our algorithm works for the tight-binding model and can capture the expected spectral features.
+\begin{figure}[H]
+
+    \centering
+    \includegraphics[scale=0.6]{Act V/Result.tex/tight/spectral_Hubbard_L4_U0.0_t1.0_pbc.png}
+    \caption[SSVQE spectral function for the tight-binding model.]{The spectral function for the tight-binding model.}
+        \label{fig:tight-binding}
+\end{figure}
+
+
+\section{Hubbard Model}
+\subsection{2-site Hubbard Model}
+The Hubbard model calculation was performed for varying $U$ and lattice size $L$. The results for the Green's function and the spectral function for a 2-site Hubbard model with $U/t = 2$ is shown in Figure \ref{fig:hubbard2}. This computation is relatively more expensive than the tight-binding model but also simple enough to be simulated quickly. The spectral function still consists of sharp isolated peaks, but their positions are no longer determined solely by the free-particle dispersion for tight-binding model; rather they reflect the energies required to add or remove a particle in the presence of interactions. We can see in the transition amplitude in Figure \ref{fig:H2trans} that most spectral weight is actually in a two of the poles and the other two have very small transition amplitudes. Our results match with the exact diagonalization results, verifying that our algorithm works for a small Hubbard model as well.
+
+\begin{figure}[H]
+
+    \centering
+    \includegraphics[scale=0.7]{Act V/Result.tex/hubbard/spectral_Hubbard_L2_U2.0_t1.0_pbc.png}
+    \caption[SSVQE spectral function for the 2-site Hubbard model.]{The spectral function for the 2-site Hubbard model at half-filling with $U/t = 2$.}
+        \label{fig:hubbard2}
+\end{figure}
+
+
+\begin{figure}
+
+    \centering
+    \includegraphics[scale=0.7]{Act V/Result.tex/hubbard/transitions_Hubbard_L2_U2.0_t1.0_pbc.png}
+    \caption[SSVQE transition amplitudes for the 2-site 2-electron Hubbard model.]{The transition amplitudes for the 2-site 2-electron Hubbard model at half-filling with $U/t = 2$. VQE results are overlapped with exact diagonalization results, which match perfectly. }
+        \label{fig:H2trans}
+\end{figure}
+
+\newpage
+\subsection{4-site Hubbard Model}
+
+When we move onto the 4-site Hubbard model, the computation becomes much more expensive and we can only obtain a few excited states for the $N-1$ and $N+1$ particle sectors. Thus, we can only obtain a few poles in the Green's function and spectral function. The results for the spectral function, transition amplitudes, and site-space Green's function for a 4-site Hubbard model with $U/t = 2$ is shown in Figure \ref{fig:hubbard4}, \ref{fig:HL4trans}, and \ref{fig:HL4SS} respectively. The spectral function no longer consists of sharp isolated peaks for each momentum $k$ but instead multiple peaks appear with their number and intensity showing dependence on $k$. We also see in the transition amplitudes that some poles carry most of the spectral weight while others have very small transition amplitudes. The states that carry most of the spectral weight are responsible for the dominant tall peaks while the others carry weak features in the spectral function. We can see that our results this time does not match perfectly with the exact diagonalization results, but that is due to the fact that we only calculate the first $K = 5$ excited states due to the computational cost of the SSVQE algorithm for larger systems. Thus, this suggests that the weights are more distributed towards first few excited states as we only miss the smaller peaks. We also compute the site-space Green's function $A_{ii}(\omega)$ and $A_{ij}(\omega)$ and we see that they are the same for all sites as expected due to the periodic boundary conditions and the translational symmetry of the system, which is a good sanity check for our results.
+
+Overall, the results for the 4-site Hubbard model show that the spectral function is much more complex than the tight-binding model with interactions leading to a much richer structure, we still observe that our algorithm is able to capture the dominant features of the spectral function. 
+
+
+\begin{figure} [H]
+
+    \centering
+    \includegraphics[scale=0.7]{Act V/Result.tex/hubbard/spectral_Hubbard_L4_U2.0_t1.0_pbc.png}
+    \caption[SSVQE spectral function for the 4-site Hubbard model.]{The spectral function for the 4-site Hubbard model at half-filling with $U/t = 2$.}
+        \label{fig:hubbard4}
+\end{figure}
+
+\begin{figure} [H]
+
+    \centering
+    \includegraphics[scale=0.7]{missing-assets/HubbardAmp.pdf}
+    \caption[SSVQE transition amplitudes for the 4-site Hubbard model.]{The total transition amplitudes for the 4-site Hubbard model at half-filling with $U/t = 2$. Two of the blue lines are binned on top of each other, so it looks like the sum is only half when if fact it does get the entire peak. The transition amplitudes show that most of the spectral weight is concentrated in just a few poles, which are responsible for the dominant features in the spectral function.}
+        \label{fig:HL4trans}
+\end{figure}
+
+\begin{figure} [H]
+
+    \centering
+    \includegraphics[scale=0.6]{Act V/Result.tex/hubbard/site_gf_Hubbard_L4_U2.0_t1.0_pbc.png}
+    \caption[SSVQE site-space Green's function for the 4-site Hubbard model.]{The site-space Green's function for the 4-site Hubbard model at half-filling with $U/t = 2$. The site-space Green's function shows that $A_{ii}$ and $A_{ij}$ are the same for all sites and are overlapped on top of each other as expected due to the periodic boundary conditions.}
+        \label{fig:HL4SS}
+\end{figure}
+\newpage
+\section{t-J Model}
+
+For the t-J model, we are working with a completely different ansatz which is structurally more complicated and expensive on hardware. Thus, despite of the Hilbert space being much smaller than the Hubbard model in the same configuration, the computation ends up being more expensive. Thus, on a local device, the calculation was favorable for 3-site t-J model and barely feasible for 4-site t-J model.
+
+\subsection{3-site t-J Model}
+
+The results for the spectral function, transition amplitudes, and site-space Green's function for a 3-site t-J model with $J/t = 0.8$ is shown in Figures \ref{fig:tJ3}, and \ref{fig:tJ3ss} respectively. We can easily observed that our results match perfectly with the exact diagonalization results, which is expected as we can obtain all the excited states for the $N-1$ and $N+1$ particle sectors for a system this small. 
+Additionally, $A_{ii}(\omega)$ and $A_{ij}(\omega)$ are the same for all sites for the same reasons as the Hubbard model, which is a good sanity check for our results.
+\begin{figure}[H]
+
+    \centering
+    \includegraphics[scale=0.5]{Act V/Result.tex/tj/spectral_tJ_L3_J0.800_t1.0_pbc.png}
+    \caption[SSVQE spectral function for the 3-site t-J model.]{The spectral function for the 3-site with $1 \up, 1 \down$ electrons t-J model with $J/t = 0.8$.}
+        \label{fig:tJ3}
+\end{figure}
+
+\begin{figure}
+
+    \centering
+    \includegraphics[scale=0.6]{Act V/Result.tex/tj/site_gf_tJ_L3_J0.800_t1.0_pbc.png}
+    \caption[SSVQE site-space Green's function for the 3-site t-J model.]{The site-space Green's function for the 3-site t-J model with $J/t = 0.8$.}
+        \label{fig:tJ3ss}
+\end{figure}
+
+\newpage
+\subsection{4-site t-J Model}
+
+For the 4-site t-J model, we can only obtain a few excited states $k = 5$ for the $N-1$ and $N+1$ particle sectors, thus we only obtain a few poles in the Green's function. The spectral function, transition amplitudes, and site-space Green's function for a 4-site t-J model with $J/t = 0.8$ is shown in Figures \ref{fig:tJ4}, and \ref{fig:tJ4ss} respectively. We encounter an incredibly different situation where, were we do not in fact have the dominant peaks, but rather just some of the smaller peaks in the spectral function. This possibly means that the spectral weight is much more distributed across the excited states in the t-J model and that too at higher energies. This is not surprising as the t-J model is a much more strongly correlated model than the Hubbard model, so we expect the spectral weight to be more distributed across the excited states. However, even in this case, we can still see that our results match with the exact diagonalization results for the peaks that we do capture, which is a good sign for our algorithm. Additionally, we can also see that $A_{ii}(\omega)$ and $A_{ij}(\omega)$ are the same for all sites as desired but obviously given the fact that we are missing the dominant peaks, the site-space Green's function is not as accurate. 
+
+
+\begin{figure}
+
+    \centering
+    \includegraphics[scale=0.7]{Act V/Result.tex/tj/spectral_tJ_L4_J0.800_t1.0_pbc.png}
+    \caption[\, SSVQE spectral function for the 4-site t-J model.]{The spectral function for the 4-site t-J model with $J/t = 0.8$.}
+        \label{fig:tJ4}
+\end{figure}
+\begin{figure}
+
+
+    \centering
+    \includegraphics[scale=0.6]{Act V/Result.tex/tj/site_gf_tJ_L4_J0.800_t1.0_pbc.png}
+    \caption[\, SSVQE site-space Green's function for the 4-site t-J model.]{The site-space Green's function for the 4-site t-J model with $J/t = 0.8$. They overlap on top of each other as expected due to the periodic boundary conditions. However, given the fact that we are missing the dominant peaks in the spectral function, the site-space cannot be considered accurate.}
+        \label{fig:tJ4ss}
+\end{figure}
+
+\newpage
+\section{Summary}
+
+Across all the models tested other than the 4-site t-J model, the variational pipeline based on VQE for the ground state and SSVQE for the particle and hole sectors was able to reconstruct the dominant structure of the Green's function. For the non-interacting tight-binding model, the method reproduced the exact spectral peaks and momentum dispersion with perfect agreement, providing a direct validation of the overall approach. The same is true for the 2-site half-filled Hubbard model.
+
+For the 4-site half-filled Hubbard model, where interactions redistribute spectral weight and generate nontrivial many-body excitations, the method remained successful in capturing the principal poles of the spectral function and the correct momentum dependence. Although some discrepancies in peak heights and weaker peaks features emerged, the dominant low-energy response was consistently reproduced.
+
+The constrained 4-site t-J model provided the most demanding test, and the limitation here was that we could only obtain a few excited states in the particle and hole sectors. However, with a sufficiently large number of excited states, the method still captured the dominant low-energy spectral response and reproduced the main peaks observed in exact diagonalization. 
+
+Taken together, these results show that variational quantum algorithms can be extended beyond ground-state energy estimation and used to access dynamical many-body observables. In particular, they indicate a viable methods for computing Green's functions and spectral properties of interacting lattice models on quantum hardware.
+
+\end{document}  

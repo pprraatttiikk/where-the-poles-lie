@@ -1,0 +1,218 @@
+\documentclass[../../thesis.tex]{subfiles}   
+
+\begin{document}
+
+
+
+\chapter{Spectral Functions}
+
+Now that we have a good understanding of the Green's function and its Lehmann representation, we can revisit the spectral function mentioned earlier and explore its physical meaning. At this point, we are familiar with the retarded Green's function in frequency space, 
+\begin{equation}
+G_{ij,\sigma}^R(\omega)
+=
+\int_{-\infty}^{\infty}\,
+e^{i\omega t}
+G_{ij,\sigma}^R(t) dt.
+\end{equation}
+Then the spectral function is simply defined as
+
+\begin{equation}
+A_{ij,\sigma}(\omega)
+=
+-\frac{1}{\pi}\operatorname{Im}G_{ij,\sigma}^R(\omega).
+\end{equation}
+For translationally invariant systems, we can transform to momentum space and define the momentum-resolved spectral function
+\begin{equation}
+A_{\sigma}(k,\omega)
+=
+-\frac{1}{\pi}\operatorname{Im}G_{\sigma}^R(k,\omega),
+\end{equation}
+which resolves excitations both in momentum and energy.
+
+
+\section{Lehmann Representation of the Spectral Function}
+
+From the Lehmann representation of the Green's function, we can derive an explicit expression for the spectral function. To do so, we use the complex analysis result that for $\omega\in\mathbb{R}$,
+
+\begin{equation}\label{Sokhotski}
+    \lim_{\eta \to 0} \text{Im} \left( \frac{1}{\omega \pm i \eta} \right) = \mp \pi \delta(\omega).
+\end{equation}
+This result comes from a result in complex analysis called the Sokhotski–Plemelj theorem, which says:
+\[
+\lim_{\eta \to 0} \frac{1}{x \pm i \eta} = \mathcal{P} \left( \frac{1}{x} \right) \mp i \pi \delta(x),
+\]
+where $\mathcal{P}$ is the Cauchy principal value. In this case our Cauchy principal value is a real number and does not contribute to the imaginary part. So, we obtain the result in \eqref{Sokhotski}.
+
+\begin{align}
+G_{ij,\sigma}^R(\omega)
+&=
+\sum_m
+\frac{
+\langle \psi_0^{(N)}|c_{i\sigma}|m,N+1\rangle
+\langle m,N+1|c_{j\sigma}^\dagger|\psi_0^{(N)}\rangle
+}{
+\omega-(E_m^{(N+1)}-E_0^{(N)})+i\eta
+}
+\nonumber\\[1em]
+&\quad+
+\sum_n
+\frac{
+\langle \psi_0^{(N)}|c_{j\sigma}^\dagger|n,N-1\rangle
+\langle n,N-1|c_{i\sigma}|\psi_0^{(N)}\rangle
+}{
+\omega+(E_n^{(N-1)}-E_0^{(N)})+i\eta
+}.
+\end{align}
+We can then extract the imaginary part to find the spectral function:
+
+
+\begin{align}
+A_{ij,\sigma}(\omega)
+&=
+\sum_m
+\langle \psi_0^{(N)}|c_{i\sigma}|m,N+1\rangle
+\langle m,N+1|c_{j\sigma}^\dagger|\psi_0^{(N)}\rangle
+\delta\!\left(
+\omega-(E_m^{(N+1)}-E_0^{(N)})
+\right)
+\nonumber\\[0.5em]
+&\quad+
+\sum_n
+\langle \psi_0^{(N)}|c_{j\sigma}^\dagger|n,N-1\rangle
+\langle n,N-1|c_{i\sigma}|\psi_0^{(N)}\rangle
+\delta\!\left(
+\omega+(E_n^{(N-1)}-E_0^{(N)})
+\right).
+\end{align}
+This form gives a clear physical interpretation:
+
+\begin{itemize}
+    \item Each delta peak corresponds to an allowed many-body excitation.
+    \item The peak position gives the energy required to add or remove a particle.
+    \item The peak weight gives the transition strength for that process.
+\end{itemize}
+
+Thus, the spectral function is not simply a list of energies, but a weighted distribution of accessible states.
+
+It is natural to separate the spectrum into particle-addition and particle-removal parts,
+
+\begin{equation}
+A_{ij,\sigma}(\omega)=A_{ij,\sigma}^{+}(\omega)+A_{ij,\sigma}^{-}(\omega),
+\end{equation}
+where \(A^{+}\) arises from transitions into the \(N+1\) sector, and \(A^{-}\) arises from transitions into the \(N-1\) sector. 
+
+\section{Example: Tight-Binding Model}
+Now that we have a $G_{k\sigma}(\omega)$, we can use this result to calculation the spectral function given by:
+\begin{equation*}
+    A(k, \omega) = -\frac{1}{\pi} \text{Im} G_{k\sigma}(\omega).
+\end{equation*}
+Substituting our result for the Green's function, we get:
+\begin{align*}
+    A(k, \omega) &= -\frac{1}{\pi} \text{Im} \left( \frac{1}{\omega - \epsilon(k) + i \eta} \right), \\
+    &= -\frac{1}{\pi} \text{Im} \left( \frac{\omega - \epsilon(k) - i \eta}{(\omega - \epsilon(k))^2 + \eta^2} \right), \\
+    &= \frac{1}{\pi} \frac{\eta}{(\omega - \epsilon(k))^2 + \eta^2}.
+\end{align*}
+So, we have the spectral function given by:
+\begin{equation}
+    \boxed{A(k, \omega) = \frac{1}{\pi} \frac{\eta}{(\omega - \epsilon(k))^2 + \eta^2}.}
+\end{equation}
+In the limit $\eta \to 0$, this becomes a delta function\footnote{
+For a function to be a delta function it must satisfy the following property:
+$
+    \int_{-\infty}^{\infty} f_\eta(x) dx = c,
+$
+for some constant $c$ and the $\lim_{\eta \to 0} f_\eta(x) = 0$ for all $x \neq 0$. In our case, we have:
+\begin{equation*}
+    \int_{-\infty}^{\infty} A(k, \omega) d\omega = \int_{-\infty}^{\infty} \frac{1}{\pi} \frac{\eta}{(\omega - \epsilon(k))^2 + \eta^2} d\omega = 1,
+\end{equation*}
+which satisfies the first property with $c=1$. The second property is also satisfied since for $\omega \neq \epsilon(k)$, we have:
+\begin{equation*}
+    \lim_{\eta \to 0} A(k, \omega) = \lim_{\eta \to 0} \frac{1}{\pi} \frac{\eta}{(\omega - \epsilon(k))^2 + \eta^2} = 0.
+\end{equation*}
+}:
+\begin{equation} \label{spectraltight}
+    \boxed{A(k, \omega) = \delta(\omega - \epsilon(k)).}
+\end{equation}
+Now, using \eqref{Sokhotski} result, we can see that in the limit $\eta \to 0$, our spectral function becomes:
+\begin{equation}
+    A(k, \omega) = \delta(\omega - \epsilon(k)).
+\end{equation}
+which is the same result as above (\ref{spectraltight}). The spectral function for the tight binding model shown in figure \ref{fig:tightbinding_spectral} shows a single peak at $\epsilon(k) = -2t \cos(ka)$ with a breadth determined by $\eta$ and we plot this for multiple values of $k$ to show the dispersion relation. 
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\textwidth]{missing-assets/tight_binding_Akw_4k.pdf}
+    \caption[Spectral function $A(k, \omega)$ for the tight-binding model with $\epsilon(k)=0$ and $\eta=0.15$]{Spectral function $A(k, \omega)$ for the tight-binding model with $\epsilon(k)=0$ and $\eta=0.15$ which dictates the breadth of the peak such that as $\eta \to 0$, we approach $\delta(\omega - \epsilon(k))$. The spectral function shows a peak at the dispersion relation $\epsilon(k) = -2t \cos(ka)$.}
+    \label{fig:tightbinding_spectral}
+\end{figure}
+
+\section{Example: Hubbard Model}
+\subsection{Spectral Function Calculation}
+Similar to the tight-binding model, we can also calculate the spectral function which is given by:
+\begin{equation*}
+A_{ij,\sigma}(\omega) = -\frac{1}{\pi} \text{Im} \, G_{ij,\sigma}(\omega).
+\end{equation*}
+Let us calculate $A_{11}(\omega)$ and $A_{12}(\omega)$ using the relation in $\eqref{Sokhotski}$ to get:
+\begin{align*}
+A_{11,\sigma}(\omega)
+&=
+\frac{1}{4}
+\sum_{n=\pm 1}
+\Big[
+(n\alpha+\beta)^2
+\,
+\delta\!\left(
+\omega-\left(E_n^{(1)}-E_1\right)
+\right)
+\\
+&\hspace{2.5cm}
++
+(n\beta-\alpha)^2
+\,
+\delta\!\left(
+\omega+\left(E_n^{(3)}-E_1\right)
+\right)
+\Big],
+\\[6pt]
+A_{12,\sigma}(\omega)
+&=
+\frac{1}{4}
+\sum_{n=\pm 1}
+\Big[
+(\alpha+n\beta)(\beta+n\alpha)
+\,
+\delta\!\left(
+\omega-\left(E_n^{(1)}-E_1\right)
+\right)
+\\
+&\hspace{2.5cm}
++
+(\beta-n\alpha)(n\beta-\alpha)
+\,
+\delta\!\left(
+\omega+\left(E_n^{(3)}-E_1\right)
+\right)
+\Big].
+\end{align*}
+So our final spectral function matrix is given by:
+\begin{equation*}
+A_{\sigma}(\omega) = \begin{pmatrix}
+A_{11,\sigma}(\omega) & A_{12,\sigma}(\omega) \\
+A_{12,\sigma}(\omega) & A_{11,\sigma}(\omega) \\
+\end{pmatrix}.
+\end{equation*}
+\newpage
+Now, figure \ref{spectralfunction} compares the calculated spectral function result with the numerical results obtained from exact diagonalization. We can see that the numerical results match the analytical results we derived above for both on-site and off-site spectral functions. Note that the spectral function we plot here is not the same as for the tight-binding model as we computed an open boundary condition system, so the spectral function is not momentum-resolved and instead is site-resolved. $A_{11}(\omega)$ is the on-site spectral function for site 1 and $A_{12}(\omega)$ is the off-site spectral function between sites 1 and 2. 
+\begin{figure*}[h]
+    \centering
+  \subfloat[On-site spectral function $A_{11,\sigma}(\omega)$]{
+        \includegraphics[width=8cm]{missing-assets/plot3_A11.png}
+    }
+\subfloat[Off-site spectral function $A_{12,\sigma}(\omega)$]{
+        \includegraphics[width=8cm]{missing-assets/plot4_A12.png}
+    }\hspace{0mm}
+
+    \caption{Spectral Function $A_{11,\sigma}(\omega)$ and $A_{22,\sigma}(\omega)$ for the 2-Site Hubbard Model with 2 Electrons for $U = 4$ and $t = 1$.}
+    \label{spectralfunction}
+\end{figure*}
+
+\end{document}

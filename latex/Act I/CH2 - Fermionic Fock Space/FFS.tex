@@ -1,0 +1,225 @@
+\documentclass[../../thesis.tex]{subfiles}   
+
+\begin{document}
+
+
+\chapter{Fermionic Fock Space}
+ 
+\section{Fock Space}
+In the previous chapter, we introduced the occupation-number representation, in which a many-body fermionic state is specified by indicating which single-particle orbitals are occupied. This approach is convenient and natural for describing many-body systems. It becomes even more useful when we use it to construct a Hilbert space that contains states with different particle numbers simultaneously. This structure is called the \textbf{Fock space}.
+
+We consider again a single-particle Hilbert space $\mathcal{H}$ spanned by a set of orthonormal orbitals $\{\phi_i(x)\}$. The Hilbert space describing a system of $N$ identical fermions is the antisymmetric subspace of the tensor product space $\mathcal{H}^{\otimes N}$, which we previously denoted by $\mathcal{H}_N$. Now, if we wanted to work with states of different numbers, we would need a space containing states with different particle numbers. This leads naturally to the definition of the fermionic Fock space
+
+\begin{equation}
+\mathcal{F} = \bigoplus_{N=0}^{\infty} \mathcal{H}_N,
+\end{equation}
+where $\mathcal{H}_N$ denotes the Hilbert space of $N$ fermions. The direct sum indicates that the full space contains the sectors corresponding to every possible particle number. 
+An important element of Fock space is the vacuum state, denoted by $|0\rangle$, which represents the state with no particles present at all. This state serves as the basic configuration from which all many-particle states can be constructed.
+Within this framework, it is convenient to work in the occupation number basis introduced previously. A basis state in fermionic Fock space is written as
+
+\begin{equation}
+|n_1,n_2,n_3,\dots\rangle,
+\end{equation}
+where $n_i$ denotes the occupation number of the $i$-th single-particle orbital. Given we are in the fermionic Fock space, the occupation numbers can only take the values 0 or 1 due to the Pauli exclusion principle. Therefore, we have
+
+\begin{equation}
+n_i \in \{0,1\}.
+\end{equation}
+For example, the state
+
+\begin{equation}
+|1010\dots\rangle
+\end{equation}
+represents a configuration in which the first and third orbitals are occupied while the second and fourth orbitals are empty. Note that here we have removed the commas as each digit can only take the values 0 or 1 so there is no ambiguity in the notation.
+
+The set of all such occupation number states forms an orthonormal basis for fermionic Fock space. Now, if the single-particle Hilbert space contains $M$ orbitals, then each orbital can independently be either occupied or unoccupied, meaning there are $2^M$ possible configurations. This gives us
+
+\begin{equation}
+\dim(\mathcal{F}) = 2^M.
+\end{equation}
+This basis provides a convenient description of many-body systems, as it allows the state of the system to be specified just by listing which orbitals are occupied. Now, given the convenience of this representation, a natural question arises: How can we navigate through this space effectively? That is how do we change the occupation of a given orbital? For example, how do we go from the state $|1010\dots\rangle$ to $|1110\dots\rangle$? One can pretty quickly see that such manipulation is the perfect place to introduce operators that can add or remove particles from specific orbitals. Or, in other words, operators that can ``create" or ``annihilate" particles.  
+
+In the following section we introduce the creation and annihilation operators that act on the occupation number basis. These operators provide the much desired algebraic framework for describing fermionic many-body systems and are the foundation of the second-quantized formalism used throughout this thesis.
+
+\section{Creation and Annihilation Operators}
+
+
+Let $c_i^\dagger$ denote the operator that creates a fermion in the $i$-th orbital (creation operator), while $c_i$ denotes the operator that removes a fermion from that orbital (annihilation operator). The action of the creation operator on the vacuum state $|0\rangle$ is defined as
+\begin{equation}
+c_i^\dagger |0\rangle = |0,\dots,1_i,\dots\rangle,
+\end{equation}
+which produces a state in which the $i$-th orbital is occupied. Now the keen readers might already bring their minds back to the pauli exclusion principle and ask what happens if we try to apply the creation operator again on the same orbital. Physically, the answer would be that it must vanish since we cannot have two fermions occupying the same orbital, however this is not clear from the definition above. Thus, more generally, the creation operator acts on an occupation-number state according to
+\begin{equation}
+c_i^\dagger |n_1,n_2,\dots,n_i,\dots\rangle =
+(1-n_i)(-1)^{\sum_{j<i} n_j}
+|n_1,n_2,\dots,1,\dots\rangle .
+\end{equation}
+The factor $(1-n_i)$ ensures that if the orbital is already occupied, the result vanishes satisfying the Pauli exclusion principle. Note that we also introduced a new factor $(-1)^{\sum_{j<i} n_j}$ which is accounting for exchange order of fermions. That is, when we create a fermion in the $i$-th orbital, we need to exchange it with all the fermions that are already present in the orbitals with indices less than $i$. But why is this important? Well, we defined fermions so that exchanging two fermions introduces a minus sign in the wavefunction. Therefore, in a way one can think of the creation operator creating and exchanging the newly created fermion with all the fermions that are already present in the system, and thus we need to keep track of the number of exchanges we are doing. The factor $(-1)^{\sum_{j<i} n_j}$ does exactly that, it counts the number of occupied orbitals with indices less than $i$ and introduces a minus sign for each of those occupied orbitals.
+
+Similarly, the annihilation operator $c_i$ removes a particle from orbital $i$. Its action on an occupation-number state is given by
+
+\begin{equation}
+c_i |n_1,n_2,\dots,n_i,\dots\rangle =
+n_i(-1)^{\sum_{j<i} n_j}
+|n_1,n_2,\dots,0,\dots\rangle .
+\end{equation}
+If the orbital is unoccupied ($n_i=0$), the result is zero since no particle can be removed.
+
+ 
+\section{Canonical Anticommutation Relations}
+
+The creation and annihilation operators obey a specific algebra that reflects the antisymmetric exchange of fermions. These relations are known as the \textit{canonical anticommutation relations} and are given by
+
+\begin{equation} \label{eq:ar1}
+\{c_i, c_j^\dagger\} = c_i c_j^\dagger + c_j^\dagger c_i = \delta_{ij},
+\end{equation}
+\begin{equation}\{c_i, c_j\} = c_i c_j + c_j c_i = 0,
+\end{equation}
+\begin{equation}\{c_i^\dagger, c_j^\dagger\} = c_i^\dagger c_j^\dagger + c_j^\dagger c_i^\dagger = 0.
+\end{equation}
+We can verify these relations by applying the operators to occupation-number states. For example, consider the first relation for $i = j$:
+\begin{equation}\{c_i, c_i^\dagger\} |n_1,n_2,\dots,n_i,\dots\rangle = (c_i c_i^\dagger + c_i^\dagger c_i) |n_1,n_2,\dots,n_i,\dots\rangle.
+\end{equation}
+Then, if $n_i = 0$, we have
+\begin{equation}c_i c_i^\dagger |n_1,n_2,\dots,0,\dots\rangle = c_i (-1)^{\sum_{j<i} n_j} |n_1,n_2,\dots,1,\dots\rangle = |n_1,n_2,\dots,0,\dots\rangle,
+\end{equation}
+and
+\begin{equation}c_i^\dagger c_i |n_1,n_2,\dots,0,\dots\rangle = 0.
+\end{equation}
+If $n_i = 1$, we have
+\begin{equation}c_i c_i^\dagger |n_1,n_2,\dots,1,\dots\rangle = 0,
+\end{equation}
+and
+\begin{equation}c_i^\dagger c_i |n_1,n_2,\dots,1,\dots\rangle = c_i^\dagger (-1)^{\sum_{j<i} n_j}|n_1,n_2,\dots,0,\dots\rangle = |n_1,n_2,\dots,1,\dots\rangle.
+\end{equation}
+In both cases, we find that $\{c_i, c_i^\dagger\} |n_1,n_2,\dots,n_i,\dots\rangle = |n_1,n_2,\dots,n_i,\dots\rangle$, which confirms the first anticommutation relation. 
+
+We also know that exchanging two fermions introduces a minus sign, and we see this again in \ref{eq:ar1} if we set $i \neq j$ then:
+
+\begin{equation} c_ic_j^\dagger  = - c_j^\dagger c_i,
+\end{equation} as desired.
+The other two relations can be verified similarly by applying the operators to occupation-number states. 
+
+Additionally, we note that applying the same creation or annihilation operator twice on the same orbital should yield zero by the Pauli exclusion principle:
+\begin{equation}(c_i^\dagger)^2 = 0, \quad (c_i)^2 = 0,
+\end{equation} 
+and this is consistent with the anticommutation relations since $\{c_i, c_i\} = 0$ and $\{c_i^\dagger, c_i^\dagger\} = 0$.
+\section{Number Operators}
+
+Using the creation and annihilation operators, we can define operators that measure the occupation of individual orbitals. These are known as \textit{number operators}. For a given orbital $i$, the number operator is defined as
+
+\begin{equation}
+n_i = c_i^\dagger c_i .
+\end{equation}
+The number operator measures whether a fermion occupies the $i$-th orbital. To see this, consider its action on an example occupation-number basis state with $i = 1$:
+
+\begin{equation}
+n_1 |10111\rangle =  c_1^\dagger c_1 |10111\rangle = c_1^\dagger |00111\rangle = |10111\rangle. 
+\end{equation}
+Now, this gives us the same state back, but let us instead try it on a state where the first orbital is unoccupied, that is set $i = 2$ and apply the number operator on the state $|10111\rangle$:
+\begin{equation}
+n_2 |10111\rangle =  c_2^\dagger c_2 |10111\rangle = 0 = 0 |10111\rangle.
+\end{equation}
+Thus the occupation-number states are eigenstates of the number operator, with eigenvalues $n_i = 0$ or $1$ and this operator in a sense simply counts the number of particles in the $i$-th orbital. 
+
+Now, we can use this to define the total particle number operator, which counts the total number of fermions in the system given by:
+\begin{equation}
+\hat{N} = \sum_i c_i^\dagger c_i .
+\end{equation}
+In many physical systems the Hamiltonian commutes with the total particle number operator,
+
+\begin{equation}
+[\hat{H},\hat{N}] = 0 ,
+\end{equation}
+which implies that the particle number is conserved during the time evolution of the system. In such cases the Hilbert space naturally decomposes into sectors with fixed particle number. This will be the case for all the systems we will be studying in this thesis, and thus we will often work within a specific particle number sector of the Fock space. 
+
+The number operator is also crucial in the definition of interacting Hamiltonians, as it allows us to express interactions in terms of occupation numbers. We will see this in more detail in Act II as we discuss the Hubbard and t-J Model.
+
+\section{From First Quantization to Second Quantization}
+
+We can now track back into our original motivation to introduce the creation and annihilation operators, surely it must be helpful after all this laborious construction. Turn out it is quite helpful, as it provides a convenient framework for describing many-body quantum systems. 
+
+
+We are familiar with a general one-body operator in first quantization, which acts independently on each particle. Now for the total system we can sum over all particles to get the full operator:
+
+\begin{equation}
+\hat{O} = \sum_{n=1}^{N} o(x_n),
+\end{equation}
+where $o(x)$ is a single-particle operator. We are use to such forms for kinetic energy or position operators, but $o(x)$ is just a general single-particle operator.
+
+While this form is conceptually straightforward, it becomes tedious in many-body systems because it explicitly refers to individual particle labels. Now, we want to take this into second quantization form with creation and annihilation operators, which will allow us to work with many-body systems without referring to individual particles.
+To do this we need to understand how the single-particle operator $o(x)$ acts in the basis of single-particle orbitals. So, we choose a complete orthonormal basis of single-particle orbitals $\{\phi_i(x)\}$. The matrix elements of the single-particle operator in this basis are
+
+\begin{equation}
+O_{ij} = \langle i | o | j \rangle
+=
+\int  \, \phi_i^*(x)\, o(x)\, \phi_j(x) dx.
+\end{equation}
+Note that these matrix elements tell us the amplitude for a particle initially in orbital $j$ to be transferred into orbital $i$, that is just the process of a particle moving from one orbital to another. Thus, this process is described naturally by the operator product $c_i^\dagger c_j$. Here, the annihilation operator $c_j$ removes a particle from orbital $j$, and the creation operator $c_i^\dagger$ places it into orbital $i$. Summing over all possible initial and final orbitals gives the second-quantized form of the one-body operator,
+
+\begin{equation}
+\hat{O} =
+\sum_{ij} O_{ij}\, c_i^\dagger c_j.
+\end{equation}
+This expression is significantly simpler than the first-quantized form as it no longer needs to refer to individual particle labels. Instead, it describes the operator in terms of processes that change the occupation of single-particle states. Additionally, we also don't need to worry about the antisymmetry of the wavefunction for fermions, as that is encoded into the anticommutation relations of the creation and annihilation operators. 
+
+
+\section{Two-Body Interaction Operators}
+
+While our single particle operators are now in a nice second-quantized form, we also need to consider interactions between particles, afterall, this is what we encounter in real physical systems with the potential term.
+
+In first quantization, a two-body interaction has the form
+
+\begin{equation}
+\hat{V} = \sum_{i<j} V(x_i,x_j),
+\end{equation}
+where $V(x_i,x_j)$ describes the interaction between particles $i$ and $j$. The factor of $\frac{1}{2}$ is included to avoid double counting just as in chapter 1. To express this in second quantization, we again work in a basis of single-particle orbitals $\{\phi_i(x)\}$. The interaction matrix elements are
+
+\begin{equation}
+V_{ijkl}
+=
+\langle ij | V | kl \rangle.
+\end{equation}
+Just like the one-body operator, these matrix elements represent the amplitude for a process in which two particles initially in orbitals $k$ and $l$ are moving into orbitals $i$ and $j$ due to the interaction. Thus, in the second quantization, this is equivalent to removing two particles from orbitals $k$ and $l$ and creating them in orbitals $i$ and $j$.
+
+In operator language, this process is exactly described by
+
+\[
+c_i^\dagger c_j^\dagger c_l c_k,
+\]
+which removes two particles from $k$ and $l$ and recreates them in $i$ and $j$.
+
+Summing over all possible scattering processes gives
+
+\begin{equation}
+\hat{V}
+=
+\frac12 \sum_{ijkl}
+V_{ijkl}\,
+c_i^\dagger c_j^\dagger c_l c_k.
+\end{equation}
+
+\section{Second Quantization Hamiltonian}
+Combining the results of the previous sections, we can now write the most general form of a fermionic many-body Hamiltonian in second quantization as
+\begin{equation}
+\hat{H} =
+\sum_{ij} t_{ij} c_i^\dagger c_j
++
+\frac{1}{2}
+\sum_{ijkl}
+V_{ijkl}
+c_i^\dagger c_j^\dagger c_l c_k.
+\end{equation}
+The coefficients $t_{ij}$ represent the matrix elements of the single-particle operator, and are given by
+
+\begin{equation}
+t_{ij} = \langle i | \hat{t} | j \rangle,
+\end{equation}
+and the coefficients $V_{ijkl}$ encode the interaction between particles, and were defined in the previous section as
+
+\begin{equation}
+V_{ijkl} = \langle ij | V | kl \rangle.
+\end{equation}
+This Hamiltonian provides a compact and powerful representation of many-body quantum systems. 
+
+\end{document}
